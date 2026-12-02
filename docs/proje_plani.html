@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><title>Bağlama Synth – Proje Planı</title>
+<style>
+@page { size: A4; margin: 15mm 15mm 16mm; }
+body { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 10.3pt; color:#111; line-height:1.45; }
+h1 { font-size: 22pt; margin:0 0 6px; }
+h2 { font-size: 13.5pt; margin: 18px 0 6px; padding:4px 8px; background:#1f3b57; color:#fff; border-radius:4px; break-after: avoid; }
+h3 { font-size: 11.5pt; margin: 12px 0 4px; color:#1f3b57; break-after: avoid; }
+p { margin: 4px 0 6px; }
+table { border-collapse: collapse; width:100%; margin:4px 0 8px; break-inside: avoid; }
+table.uzun { break-inside: auto; } tr { break-inside: avoid; }
+th, td { border:1px solid #999; padding:3px 6px; text-align:left; vertical-align:top; }
+th { background:#e8eef4; }
+.uyari { border:2px solid #c0392b; background:#fdecea; padding:6px 10px; border-radius:4px; margin:8px 0; break-inside: avoid; }
+.not { border:1px solid #2e86c1; background:#eaf4fb; padding:6px 10px; border-radius:4px; margin:8px 0; break-inside: avoid; }
+.adim { display:flex; gap:8px; margin:5px 0; break-inside: avoid; }
+.no { flex:0 0 26px; height:26px; border-radius:50%; background:#1f3b57; color:#fff; font-weight:bold; text-align:center; line-height:26px; font-size:10pt; }
+.adim .k { flex:0 0 14px; height:14px; border:1.5px solid #333; margin-top:5px; }
+.adim div.t { flex:1; }
+.sayfa { break-before: page; }
+code { background:#f2f2f2; padding:0 3px; border-radius:3px; font-size:9.5pt; }
+.kucuk { font-size:9pt; color:#444; }
+svg { break-inside: avoid; }
+svg text { font-family: "DejaVu Sans", Arial, sans-serif; }
+.iki { display:flex; gap:14px; align-items:flex-start; }
+.iki > div { flex:1; }
+.bos { display:inline-block; min-width:90px; border-bottom:1px solid #333; }
+.kapak { border:2px solid #1f3b57; border-radius:8px; padding:18px 20px; margin-bottom:14px; }
+.kapak td { border:none; padding:2px 8px 2px 0; }
+.icindekiler { columns:2; font-size:10pt; }
+.durum-ok { color:#1e7d32; font-weight:bold; } .durum-su { color:#c77700; font-weight:bold; } .durum-bek { color:#666; }
+.sekil { text-align:center; font-size:9pt; color:#444; margin:2px 0 10px; }
+</style></head><body>
+
+<div class="kapak">
+<h1>Bağlama Synth</h1>
+<div style="font-size:13pt">Çalgı sesini başka bir çalgının sesine dönüştüren,<br>bilgisayarsız çalışan mikrodenetleyici tabanlı synthesizer</div>
+<table style="margin-top:12px;width:auto">
+<tr><td><b>Hazırlayan:</b></td><td>Uğur <span class="bos" style="min-width:160px"></span></td></tr>
+<tr><td><b>Bölüm:</b></td><td>İnönü Üniversitesi, Müzik Teknolojisi</td></tr>
+<tr><td><b>Çalışma:</b></td><td>Bitirme tezi – proje planı ve devre şeması</td></tr>
+<tr><td><b>Tarih:</b></td><td>Aralık 2026</td></tr>
+</table>
+</div>
+
+<h3>İçindekiler</h3>
+<div class="icindekiler">
+1. Projenin amacı<br>2. Sistemin genel şeması<br>3. Donanım listesi<br>4. Devre şeması<br>5. Breadboard yerleşimi<br>6. Yazılım akışı<br>7. Ses motoru: Max gen~ tasarımı<br>8. Çalışma aşamaları<br>9. Riskler ve yedek planlar<br>10. Tez için ölçümler<br>11. Şu anki durum<br>Ek A – Adım adım devre kurulumu
+</div>
+
+<h2>1. Projenin amacı</h2>
+<p>Bağlamanın sesi bir piezo mikrofonla alınır. Sesin <b>perdesi (Hz)</b> ve <b>gürlüğü</b> anlık olarak ölçülür. Aynı perdede ve aynı gürlükte başka bir ses çalınır. Bu ses ya bir synth sesi ya da kayıtlı bir çalgı sesi (zurna, ney vb.) olabilir. Sistem bir USB MIDI klavyeyle de çalınabilir.</p>
+<table>
+<tr><th style="width:28%">Mod</th><th>Nasıl çalışır</th></tr>
+<tr><td><b>Çalgı modu</b></td><td>Bağlamanın perdesi ölçülür ve ses motoru bu perdede çalar. Gürlük, çıkış seviyesini belirler.</td></tr>
+<tr><td><b>Klavye modu</b></td><td>Nektar Impact LX88+ klavyeden gelen MIDI notaları aynı ses motorunu çalar.</td></tr>
+</table>
+<div class="not"><b>Tezin ana noktası – komalar korunur:</b> Çalgı modunda ölçülen frekans, en yakın batı notasına <b>yuvarlanmaz</b>. Ölçülen Hz değeri doğrudan ses motoruna verilir. Böylece bağlamanın 12 ton dışındaki perdeleri (komalı aralıklar) synth sesinde de aynen duyulur. Klavye modu ise doğal olarak 12 tonludur.</div>
+<p><b>Neden mikrodenetleyici:</b> Sistem bilgisayar ya da Raspberry Pi gibi işletim sistemli bir kart olmadan, sadece <b>Teensy 4.1</b> mikrodenetleyicisiyle çalışır. Bu sayede gecikme düşük olur, sistem açılır açılmaz hazırdır ve taşınabilir bir cihaz olarak kutulanabilir.</p>
+
+<h2>2. Sistemin genel şeması</h2>
+<svg viewBox="0 0 720 330" width="100%">
+ <defs><marker id="ok" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#333"/></marker></defs>
+ <g font-size="12" text-anchor="middle">
+  <rect x="10" y="30" width="110" height="50" rx="6" fill="#fdf2e0" stroke="#333"/><text x="65" y="52">Bağlama</text><text x="65" y="69" font-size="10">+ piezo mikrofon</text>
+  <rect x="160" y="30" width="120" height="50" rx="6" fill="#fdf2e0" stroke="#333"/><text x="220" y="52">Behringer UMC22</text><text x="220" y="69" font-size="10">ön amfi (bilgisayarsız)</text>
+  <rect x="160" y="130" width="120" height="50" rx="6" fill="#fff8d6" stroke="#333"/><text x="220" y="152">Giriş devresi</text><text x="220" y="169" font-size="10">1,65V ofset + koruma</text>
+  <rect x="330" y="100" width="210" height="160" rx="8" fill="#e3f0e3" stroke="#333" stroke-width="2"/>
+  <text x="435" y="120" font-weight="bold" font-size="14">Teensy 4.1</text>
+  <g font-size="10.5" text-anchor="start">
+   <text x="342" y="142">• Perde takibi (YIN algoritması)</text>
+   <text x="342" y="160">• Gürlük ölçümü</text>
+   <text x="342" y="178">• gen~ synth (Max'te tasarlandı)</text>
+   <text x="342" y="196">• Sample motoru (microSD)</text>
+   <text x="342" y="214">• MIDI (USB host)</text>
+   <text x="342" y="232">• Butonlar, LED</text>
+  </g>
+  <rect x="590" y="140" width="120" height="50" rx="6" fill="#ece3f5" stroke="#333"/><text x="650" y="162">PCM5102A DAC</text><text x="650" y="179" font-size="10">I2S → 3,5 mm jak</text>
+  <rect x="590" y="240" width="120" height="44" rx="6" fill="#eee" stroke="#333"/><text x="650" y="267">Kulaklık / mikser</text>
+  <rect x="590" y="30" width="120" height="50" rx="6" fill="#eee" stroke="#333"/><text x="650" y="52">Hoparlör</text><text x="650" y="69" font-size="10">(bağlamanın ham sesi)</text>
+  <rect x="160" y="250" width="120" height="50" rx="6" fill="#e3ecf8" stroke="#333"/><text x="220" y="272">Nektar LX88+</text><text x="220" y="289" font-size="10">USB MIDI klavye</text>
+  <rect x="10" y="250" width="110" height="50" rx="6" fill="#eee" stroke="#333"/><text x="65" y="272">4 buton</text><text x="65" y="289" font-size="10">mod / çalgı seçimi</text>
+ </g>
+ <g stroke="#333" stroke-width="1.8" fill="none" marker-end="url(#ok)">
+  <path d="M120,55 L158,55"/>
+  <path d="M280,45 L588,45"/>
+  <path d="M220,80 L220,128"/>
+  <path d="M280,155 L328,155"/>
+  <path d="M540,165 L588,165"/>
+  <path d="M650,190 L650,238"/>
+  <path d="M280,275 L360,275 L380,262"/>
+  <path d="M120,275 L140,275 L140,315 L470,315 L470,262"/>
+ </g>
+ <g font-size="9.5" fill="#333">
+  <text x="390" y="40">çıkış 1: ham ses</text><text x="226" y="108">çıkış 2</text>
+  <text x="285" y="148">A2</text><text x="548" y="158">I2S</text><text x="300" y="268">USB host</text><text x="300" y="310">dijital pinler 2–5</text>
+ </g>
+</svg>
+<div class="sekil">Şekil 1 – Sistemin blok şeması. UMC22 sadece analog ön amfi olarak kullanılır, bilgisayara bağlı değildir.</div>
+
+<h2>3. Donanım listesi</h2>
+<table>
+<tr><th>Parça</th><th>Görevi</th></tr>
+<tr><td>Teensy 4.1 (600 MHz ARM Cortex-M7)</td><td>Bütün ses işleme ve kontrol</td></tr>
+<tr><td>PCM5102A I2S DAC modülü (GY-PCM5102)</td><td>Dijital sesi analog sese çevirir, 3,5 mm jak çıkışı</td></tr>
+<tr><td>Behringer UMC22</td><td>Piezo için ön amfi. Bir çıkışı Teensy'ye, diğeri hoparlöre gider</td></tr>
+<tr><td>Piezo disk</td><td>Bağlamanın gövdesine yapıştırılmış kontak mikrofon</td></tr>
+<tr><td>Nektar Impact LX88+</td><td>Sürücüsüz (class-compliant) USB MIDI klavye</td></tr>
+<tr><td>microSD kart (32 GB, FAT32)</td><td>Çalgı kayıtları (WAV, 44,1 kHz, 16 bit, mono)</td></tr>
+<tr><td>2 × 10 kΩ, 1 × 1 kΩ direnç, 10 µF elektrolitik kondansatör</td><td>Analog giriş devresi</td></tr>
+<tr><td>4 buton, yarım boy breadboard, jumper kablolar</td><td>Kullanıcı arayüzü ve devre kurulumu</td></tr>
+<tr><td>Kesilmiş USB uzatma kablosu (dişi uç)</td><td>Klavyeyi Teensy'nin USB host pinlerine bağlar</td></tr>
+<tr><td>2 portlu 5V USB adaptör</td><td>Teensy ve UMC22'nin beslemesi</td></tr>
+</table>
+<p class="kucuk">Teensy Audio Shield ve harici PSRAM kullanılmıyor. Ses çıkışı için ayrı DAC modülü, ses girişi için Teensy'nin kendi ADC'si kullanılıyor.</p>
+
+<!-- ================= DEVRE ŞEMASI ================= -->
+<div class="sayfa"></div>
+<h2>4. Devre şeması</h2>
+<svg viewBox="0 0 760 520" width="74%" style="display:block;margin:0 auto">
+ <g stroke="#111" stroke-width="1.8" fill="none">
+  <!-- Teensy -->
+  <rect x="300" y="90" width="170" height="320" rx="6" fill="#e3f0e3" stroke-width="2.2"/>
+  <!-- USB host -->
+  <rect x="310" y="8" width="150" height="44" rx="5" fill="#e3ecf8"/>
+  <path d="M340,52 L340,90"/><path d="M370,52 L370,90"/><path d="M400,52 L400,90"/><path d="M430,52 L430,90"/>
+  <!-- PCM -->
+  <rect x="590" y="100" width="150" height="200" rx="6" fill="#ece3f5"/>
+  <path d="M470,125 L590,125"/>
+  <path d="M470,155 L590,155"/>
+  <path d="M470,185 L590,185"/>
+  <path d="M470,215 L590,215"/>
+  <path d="M470,245 L590,245"/>
+  <path d="M590,275 L560,275 L560,300"/>
+  <path d="M548,300 L572,300"/><path d="M552,305 L568,305"/><path d="M556,310 L564,310"/>
+  <path d="M740,200 L760,200"/>
+  <!-- Giriş devresi -->
+  <path d="M300,140 L200,140 L200,160"/>
+  <rect x="190" y="160" width="20" height="40" fill="#f7e9c8"/>
+  <path d="M200,200 L200,240"/>
+  <rect x="190" y="240" width="20" height="40" fill="#f7e9c8"/>
+  <path d="M200,280 L200,310"/>
+  <path d="M188,310 L212,310"/><path d="M192,315 L208,315"/><path d="M196,320 L204,320"/>
+  <path d="M200,220 L300,220"/>
+  <path d="M200,220 L170,220"/>
+  <rect x="120" y="210" width="50" height="20" fill="#f7e9c8"/>
+  <path d="M120,220 L102,220"/>
+  <path d="M100,200 L100,240" stroke-width="3"/>
+  <path d="M86,200 Q80,220 86,240" stroke-width="3"/>
+  <path d="M84,220 L40,220"/>
+  <path d="M30,250 L30,330"/>
+  <path d="M18,330 L42,330"/><path d="M22,335 L38,335"/><path d="M26,340 L34,340"/>
+  <!-- GND Teensy -->
+  <path d="M300,380 L270,380 L270,400"/>
+  <path d="M258,400 L282,400"/><path d="M262,405 L278,405"/><path d="M266,410 L274,410"/>
+  <!-- Butonlar -->
+  <path d="M320,410 L320,440"/><path d="M350,410 L350,440"/><path d="M380,410 L380,440"/><path d="M410,410 L410,440"/>
+  <path d="M312,452 L328,440"/><path d="M342,452 L358,440"/><path d="M372,452 L388,440"/><path d="M402,452 L418,440"/>
+  <path d="M320,452 L320,470"/><path d="M350,452 L350,470"/><path d="M380,452 L380,470"/><path d="M410,452 L410,470"/>
+  <path d="M320,470 L410,470"/><path d="M365,470 L365,485"/>
+  <path d="M353,485 L377,485"/><path d="M357,490 L373,490"/><path d="M361,495 L369,495"/>
+ </g>
+ <circle cx="200" cy="220" r="4" fill="#111"/>
+ <circle cx="36" cy="220" r="5" fill="#c0392b"/><circle cx="30" cy="250" r="5" fill="#555"/>
+ <g font-size="11" fill="#111">
+  <text x="385" y="28" text-anchor="middle" font-weight="bold">USB host → Nektar LX88+</text>
+  <text x="385" y="44" text-anchor="middle" font-size="9.5">(kesilmiş USB uzatma, dişi uç)</text>
+  <text x="336" y="104" font-size="9">5V</text><text x="362" y="104" font-size="9">D−</text><text x="392" y="104" font-size="9">D+</text><text x="420" y="104" font-size="9">GND</text>
+  <text x="385" y="160" text-anchor="middle" font-size="16" font-weight="bold">TEENSY 4.1</text>
+  <text x="385" y="300" text-anchor="middle" font-size="9.5">microSD (kart yuvası)</text>
+  <text x="385" y="316" text-anchor="middle" font-size="9.5">LED: pin 13 (kart üstünde)</text>
+  <text x="306" y="144" font-size="10">3.3V</text><text x="306" y="224" font-size="10">16 / A2</text><text x="306" y="384" font-size="10">GND</text>
+  <text x="464" y="129" font-size="10" text-anchor="end">VIN (5V)</text>
+  <text x="464" y="159" font-size="10" text-anchor="end">GND</text>
+  <text x="464" y="189" font-size="10" text-anchor="end">21 BCLK1</text>
+  <text x="464" y="219" font-size="10" text-anchor="end">20 LRCLK1</text>
+  <text x="464" y="249" font-size="10" text-anchor="end">7 OUT1A</text>
+  <text x="314" y="405" font-size="9">2</text><text x="344" y="405" font-size="9">3</text><text x="374" y="405" font-size="9">4</text><text x="404" y="405" font-size="9">5</text>
+  <text x="425" y="450" font-size="10">butonlar (INPUT_PULLUP)</text>
+  <text x="665" y="118" text-anchor="middle" font-weight="bold">PCM5102A</text>
+  <text x="596" y="129" font-size="10">VIN</text><text x="596" y="159" font-size="10">GND</text><text x="596" y="189" font-size="10">BCK</text><text x="596" y="219" font-size="10">LCK</text><text x="596" y="249" font-size="10">DIN</text><text x="596" y="279" font-size="10">SCK</text>
+  <text x="700" y="195" font-size="9.5" text-anchor="end">3,5 mm jak</text><text x="700" y="208" font-size="9.5" text-anchor="end">→ kulaklık</text>
+  <text x="218" y="184" font-size="10">R1 10 kΩ</text><text x="218" y="264" font-size="10">R2 10 kΩ</text>
+  <text x="122" y="204" font-size="10">R3 1 kΩ</text>
+  <text x="104" y="196" font-size="12" font-weight="bold">+</text><text x="74" y="196" font-size="12" font-weight="bold">−</text>
+  <text x="70" y="258" font-size="10">C1 10 µF</text>
+  <text x="208" y="214" font-size="9.5">≈ 1,65V</text>
+  <text x="4" y="196" font-size="10">UMC22</text><text x="4" y="208" font-size="10">çıkışı (uç)</text>
+  <text x="40" y="276" font-size="10">gövde</text>
+ </g>
+</svg>
+<div class="sekil">Şekil 2 – Devre şeması. Toprak sembolleri hepsi Teensy GND'sine bağlıdır.</div>
+
+<div class="iki">
+<div>
+<h3>Ses çıkışı (I2S)</h3>
+<table>
+<tr><th>Teensy 4.1</th><th>PCM5102A</th></tr>
+<tr><td>VIN (5V)</td><td>VIN</td></tr>
+<tr><td>GND</td><td>GND</td></tr>
+<tr><td>21 (BCLK1)</td><td>BCK</td></tr>
+<tr><td>20 (LRCLK1)</td><td>LCK</td></tr>
+<tr><td>7 (OUT1A)</td><td>DIN</td></tr>
+<tr><td>GND</td><td>SCK</td></tr>
+</table>
+<p class="kucuk">SCK toprağa bağlanınca modül saatini kendi PLL'iyle üretir. Modülün arka yüzündeki köprüler: 1 = L (FLT), 2 = L (DEMP), 3 = H (XSMT), 4 = L (FMT).</p>
+</div>
+<div>
+<h3>Ses girişi ve diğerleri</h3>
+<table>
+<tr><th>Teensy 4.1</th><th>Bağlantı</th></tr>
+<tr><td>16 / A2</td><td>R1–R2 orta noktası; R3 ve C1 üzerinden UMC22 çıkışı</td></tr>
+<tr><td>3.3V</td><td>R1 (10 kΩ)</td></tr>
+<tr><td>GND</td><td>R2, jak gövdesi, PCM GND/SCK, butonlar</td></tr>
+<tr><td>USB host</td><td>5V, D−, D+, GND → Nektar</td></tr>
+<tr><td>2, 3, 4, 5</td><td>Butonlar → GND</td></tr>
+<tr><td>13</td><td>Kart üstündeki LED</td></tr>
+</table>
+</div>
+</div>
+
+<h3>Giriş devresi nasıl çalışır</h3>
+<p>UMC22'nin çıkışındaki ses 0V etrafında artı ve eksi yönde salınır. Teensy'nin ADC'si ise sadece <b>0–3,3V</b> arasını okuyabilir.</p>
+<ul>
+<li><b>R1 ve R2</b> (2 × 10 kΩ) bir gerilim bölücü oluşturur. A2 pini sessizken <b>3,3V / 2 ≈ 1,65V</b>'ta durur.</li>
+<li><b>C1</b> (10 µF) sesi geçirir, DC gerilimi engeller. Böylece ses 1,65V'un etrafında salınır.</li>
+<li><b>R3</b> (1 kΩ) fazla gerilime karşı A2 pinini koruyan seri dirençtir.</li>
+<li>Kesim frekansı yaklaşık f = 1 / (2π · 5 kΩ · 10 µF) ≈ 3 Hz. Yani ses bandının tamamı geçer.</li>
+</ul>
+<div class="uyari"><b>Güvenlik:</b> Teensy 4.1 pinleri 5V'a dayanıklı değildir. A2'ye 0–3,3V dışında gerilim gelmemesi için UMC22'nin çıkış seviyesi düşük-orta tutulur. 5V sadece VIN üzerinden DAC modülüne gider.</div>
+
+<!-- ================= BREADBOARD ================= -->
+<div class="sayfa"></div>
+<h2>5. Breadboard yerleşimi</h2>
+
+<div class="iki">
+<div style="flex:0 0 330px">
+<svg viewBox="0 0 400 560" width="330">
+ <rect x="4" y="22" width="320" height="500" rx="6" fill="#f6f6f2" stroke="#999"/>
+ <line x1="20" y1="30" x2="20" y2="514" stroke="#2457c5" stroke-width="2"/>
+ <line x1="36" y1="30" x2="36" y2="514" stroke="#d22" stroke-width="2"/>
+ <line x1="280" y1="30" x2="280" y2="514" stroke="#d22" stroke-width="1.5" opacity=".5"/>
+ <line x1="296" y1="30" x2="296" y2="514" stroke="#2457c5" stroke-width="1.5" opacity=".5"/>
+ <rect x="148" y="30" width="18" height="484" fill="#ddd"/>
+ <g font-size="9" fill="#333">
+  <text x="66" y="20">a b c d e</text><text x="178" y="20">f g h i j</text>
+  <text x="14" y="20" fill="#2457c5">−</text><text x="32" y="20" fill="#d22">+</text>
+  <text x="48" y="44">1</text><text x="48" y="124">6</text><text x="48" y="204">11</text><text x="48" y="284">16</text><text x="48" y="364">21</text><text x="48" y="436">26</text><text x="48" y="508">30</text>
+ </g>
+ <!-- Teensy -->
+ <rect x="94" y="30" width="112" height="384" rx="4" fill="#2e7d32" opacity=".88"/>
+ <rect x="128" y="6" width="44" height="26" rx="3" fill="#bbb" stroke="#555"/>
+ <text x="150" y="23" font-size="9" text-anchor="middle">USB</text>
+ <text x="150" y="230" font-size="14" fill="#fff" text-anchor="middle" font-weight="bold">TEENSY</text>
+ <text x="150" y="248" font-size="14" fill="#fff" text-anchor="middle" font-weight="bold">4.1</text>
+ <g fill="#ffd54f"><circle cx="102" cy="40" r="3"/><circle cx="102" cy="168" r="3"/><circle cx="102" cy="264" r="3"/>
+  <circle cx="198" cy="40" r="3"/><circle cx="198" cy="56" r="3"/><circle cx="198" cy="120" r="3"/><circle cx="198" cy="136" r="3"/><circle cx="198" cy="200" r="3"/><circle cx="198" cy="264" r="3"/></g>
+ <g font-size="9" fill="#fff">
+  <text x="108" y="43">GND</text><text x="108" y="171">7</text><text x="108" y="267">3.3V</text>
+  <text x="166" y="43">VIN</text><text x="166" y="59">GND</text><text x="172" y="123">21</text><text x="172" y="139">20</text><text x="156" y="203">16/A2</text><text x="166" y="267">GND</text>
+ </g>
+ <!-- Teensy güç kabloları -->
+ <path d="M70,40 L20,40" stroke="#111" stroke-width="3"/>
+ <path d="M70,264 L36,264" stroke="#d22" stroke-width="3"/>
+ <!-- PCM -->
+ <rect x="252" y="420" width="140" height="100" rx="4" fill="#7b4fa3" opacity=".9"/>
+ <g fill="#ffd54f"><circle cx="246" cy="424" r="3"/><circle cx="246" cy="440" r="3"/><circle cx="246" cy="456" r="3"/><circle cx="246" cy="472" r="3"/><circle cx="246" cy="488" r="3"/><circle cx="246" cy="504" r="3"/></g>
+ <text x="322" y="462" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">PCM5102A</text>
+ <text x="322" y="478" font-size="9" fill="#fff" text-anchor="middle">pinler j sütununda</text>
+ <text x="322" y="490" font-size="9" fill="#fff" text-anchor="middle">25–30. sıra</text>
+ <!-- giriş devresi -->
+ <g stroke="#111" stroke-width="2" fill="none">
+  <path d="M36,424 L48,424"/><rect x="48" y="418" width="16" height="10" fill="#e8c87a"/><path d="M64,424 L70,440"/>
+  <path d="M86,440 L80,470"/><rect x="66" y="470" width="16" height="10" fill="#e8c87a"/><path d="M66,476 L20,488"/>
+  <path d="M118,440 L118,446"/><rect x="113" y="446" width="10" height="20" fill="#e8c87a"/><path d="M118,466 L118,472"/>
+  <path d="M134,472 L134,482"/><rect x="127" y="482" width="14" height="14" fill="#2a5db0"/><path d="M134,496 L134,504"/>
+ </g>
+ <path d="M102,440 C140,420 210,260 214,200" stroke="#e6a100" stroke-width="3" fill="none"/>
+ <g font-size="9" fill="#111">
+  <text x="44" y="412">10k</text><text x="86" y="488">10k</text><text x="124" y="460">1k</text><text x="138" y="492" fill="#2a5db0">+/−</text>
+ </g>
+ <circle cx="70" cy="504" r="4" fill="#c0392b"/><circle cx="20" cy="504" r="4" fill="#555"/>
+ <path d="M70,504 L70,540" stroke="#c0392b" stroke-width="2"/><path d="M20,504 L20,540" stroke="#555" stroke-width="2"/>
+ <text x="66" y="552" font-size="9">jak UÇ</text><text x="2" y="552" font-size="9">GÖVDE</text>
+</svg>
+</div>
+<div>
+<p><b>Planın özeti:</b></p>
+<ul>
+<li><b>Teensy</b> 1.–24. sıraları kaplar. USB ağzı yukarıda, breadboard'un dışına taşar.</li>
+<li><b>PCM5102A</b> sağ altta durur: pinleri <b>j sütununda, 25–30. sıralarda</b>, gövdesi sağa, breadboard'un dışına taşar.</li>
+<li><b>Giriş devresi</b> sol altta durur: <b>26–30. sıralar, a–e delikleri</b>.</li>
+<li>Sol kenardaki <b>+ ray = 3,3V</b>, <b>− ray = GND</b>.</li>
+</ul>
+<p class="kucuk">Çizim sadece yerleşimi gösterir. Kabloların sırası ve tek tek nereye gideceği aşağıdaki adımlarda.</p>
+<div class="not"><b>Teensy'nin pinleri hangi sıraya denk geliyor?</b> (Teensy tam 1. sıradan başlarsa)
+<table style="margin-top:4px">
+<tr><th>Sol taraf (c sütunu)</th><th>Sıra</th><th>Sağ taraf (g sütunu)</th></tr>
+<tr><td>GND</td><td>1</td><td>VIN (5V)</td></tr>
+<tr><td>pin 0</td><td>2</td><td>GND</td></tr>
+<tr><td>…</td><td>6</td><td>pin 21</td></tr>
+<tr><td>…</td><td>7</td><td>pin 20</td></tr>
+<tr><td>pin 7</td><td>9</td><td>…</td></tr>
+<tr><td>…</td><td>11</td><td>pin 16 (A2)</td></tr>
+<tr><td>3.3V</td><td>15</td><td>GND</td></tr>
+</table>
+<span class="kucuk">Teensy'nin kutusundan çıkan <b>renkli pin kartıyla</b> mutlaka karşılaştır. Uymazsa dur ve bana yaz.</span></div>
+</div>
+</div>
+
+<!-- ======================= BÖLÜM D ======================= -->
+
+
+<p class="kucuk">Kablo kablo kurulum talimatı <b>Ek A</b>'dadır (31 adım).</p>
+
+<!-- ================= YAZILIM ================= -->
+<div class="sayfa"></div>
+<h2>6. Yazılım akışı</h2>
+<h3>6.1 Geliştirme ortamı</h3>
+<ul>
+<li><b>Arduino IDE 2 + Teensyduino</b> (Kart: Teensy 4.1, USB Type: Serial)</li>
+<li><b>Teensy Audio Library:</b> blok tabanlı ses işleme. Her blok 128 örnektir, örnekleme hızı 44,1 kHz'dir. Bir blok ≈ 2,9 ms sürer.</li>
+<li><b>USBHost_t36:</b> USB MIDI klavye; <b>Bounce:</b> butonlar; <b>SD:</b> microSD'den WAV okuma</li>
+<li><b>Max 8/9 – gen~:</b> synth sesinin tasarımı ve C++'a dışa aktarılması</li>
+</ul>
+
+<h3>6.2 Max gen~'den Teensy'ye</h3>
+<svg viewBox="0 0 720 110" width="100%">
+ <defs><marker id="ok2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#333"/></marker></defs>
+ <g font-size="11.5" text-anchor="middle">
+  <rect x="5" y="20" width="150" height="66" rx="6" fill="#fdf2e0" stroke="#333"/><text x="80" y="45" font-weight="bold">Max gen~ yaması</text><text x="80" y="62" font-size="10">ses tasarımı, dinleme,</text><text x="80" y="75" font-size="10">Nektar ile test</text>
+  <rect x="190" y="20" width="150" height="66" rx="6" fill="#fff8d6" stroke="#333"/><text x="265" y="45" font-weight="bold">exportcode</text><text x="265" y="62" font-size="10">baglama_synth.cpp / .h</text><text x="265" y="75" font-size="10">+ genlib</text>
+  <rect x="375" y="20" width="150" height="66" rx="6" fill="#e3ecf8" stroke="#333"/><text x="450" y="45" font-weight="bold">AudioGenSynth</text><text x="450" y="62" font-size="10">Teensy ses nesnesi,</text><text x="450" y="75" font-size="10">her blokta perform()</text>
+  <rect x="560" y="20" width="155" height="66" rx="6" fill="#e3f0e3" stroke="#333"/><text x="637" y="45" font-weight="bold">Teensy 4.1</text><text x="637" y="62" font-size="10">bilgisayarsız çalışır</text>
+ </g>
+ <g stroke="#333" stroke-width="1.8" marker-end="url(#ok2)"><path d="M155,53 L188,53"/><path d="M340,53 L373,53"/><path d="M525,53 L558,53"/></g>
+</svg>
+<p>Synth sesi Max'in <b>gen~</b> ortamında görsel olarak tasarlanır. gen~ yaması <code>exportcode</code> komutuyla C++ koduna çevrilir. Bu kod, Teensy Audio Library'ye uygun bir ses nesnesinin (<code>AudioGenSynth</code>) içine yerleştirilir. Ses nesnesi her 128 örneklik blokta gen~ kodunun <code>perform</code> fonksiyonunu çağırır. gen~'deki <code>param</code> değerleri (dalga, kesim, atak, bitiş, seviye) Teensy'den <code>setparameter</code> ile değiştirilir.</p>
+
+<h3>6.3 Teensy içindeki ses akışı (son hâli)</h3>
+<svg viewBox="0 0 720 200" width="100%">
+ <defs><marker id="ok3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#333"/></marker></defs>
+ <g font-size="10.5" text-anchor="middle">
+  <rect x="5" y="80" width="120" height="44" rx="5" fill="#fff8d6" stroke="#333"/><text x="65" y="99">AudioInputAnalog</text><text x="65" y="114" font-size="9.5">(A2)</text>
+  <rect x="165" y="20" width="160" height="40" rx="5" fill="#e3ecf8" stroke="#333"/><text x="245" y="38">AudioAnalyzeNoteFrequency</text><text x="245" y="52" font-size="9.5">perde (Hz) + olasılık</text>
+  <rect x="165" y="80" width="160" height="40" rx="5" fill="#e3ecf8" stroke="#333"/><text x="245" y="98">AudioAnalyzePeak / RMS</text><text x="245" y="112" font-size="9.5">gürlük</text>
+  <rect x="165" y="140" width="160" height="40" rx="5" fill="#eee" stroke="#333"/><text x="245" y="158">Nektar (USB MIDI)</text><text x="245" y="172" font-size="9.5">nota, hız, potlar</text>
+  <rect x="365" y="70" width="110" height="60" rx="5" fill="#f3e9d2" stroke="#333"/><text x="420" y="92" font-weight="bold">Kontrol</text><text x="420" y="107" font-size="9.5">yumuşatma,</text><text x="420" y="120" font-size="9.5">gürültü kapısı</text>
+  <rect x="510" y="30" width="110" height="40" rx="5" fill="#e3f0e3" stroke="#333"/><text x="565" y="48">AudioGenSynth</text><text x="565" y="62" font-size="9.5">gen~ synth</text>
+  <rect x="510" y="130" width="110" height="40" rx="5" fill="#e3f0e3" stroke="#333"/><text x="565" y="148">Sample motoru</text><text x="565" y="162" font-size="9.5">SD'deki WAV</text>
+  <rect x="640" y="80" width="75" height="44" rx="5" fill="#ece3f5" stroke="#333"/><text x="677" y="98">Mixer4 →</text><text x="677" y="113">OutputI2S</text>
+ </g>
+ <g stroke="#333" stroke-width="1.5" fill="none" marker-end="url(#ok3)">
+  <path d="M125,95 L163,40"/><path d="M125,100 L163,100"/>
+  <path d="M325,40 L363,85"/><path d="M325,100 L363,100"/><path d="M325,160 L363,115"/>
+  <path d="M475,90 L508,50"/><path d="M475,110 L508,150"/>
+  <path d="M620,50 L638,90"/><path d="M620,150 L638,115"/>
+ </g>
+</svg>
+<div class="sekil">Şekil 3 – Teensy içindeki akış. Perde ve gürlük, ses motorlarına <b>kontrol değeri</b> olarak gider.</div>
+<p><b>Kontrol bloğu:</b> Ölçülen perde 50–2000 Hz dışında kalırsa yok sayılır. Kalan değerler ani sıçramalar olmasın diye yumuşatılır ama <b>notaya yuvarlanmaz</b>. Gürlük belli bir eşiğin altındaysa ses kapatılır (gürültü kapısı).</p>
+
+<!-- ================= gen~ ================= -->
+<div class="sayfa"></div>
+<h2>7. Ses motoru: Max gen~ tasarımı</h2>
+<p>gen~ yaması sadece <b>sesi üretir</b>. Perde takibi, MIDI, butonlar ve SD kart Teensy tarafında yapılır.</p>
+<table>
+<tr><th>Bölüm</th><th>gen~ nesneleri</th><th>Ne yapar</th></tr>
+<tr><td>Girişler</td><td><code>in 1</code>, <code>in 2</code></td><td>in 1 = frekans (Hz), in 2 = gürlük (0–1; 0 olunca ses susar)</td></tr>
+<tr><td>1. Dalgalar</td><td><code>phasor</code>, <code>* 2</code>, <code>- 1</code>, <code>abs</code>, <code>&gt; 0.5</code>, <code>cycle</code>, <code>selector 4</code></td><td>Testere, üçgen, kare ve sinüs üretir. <code>dalga</code> parametresi birini seçer.</td></tr>
+<tr><td>2. Filtre</td><td><code>samplerate</code>, <code>exp</code>, <code>!- 1</code>, <code>history</code>, <code>mix</code></td><td>Tek kutuplu alçak geçiren filtre: y[n] = y[n−1] + a·(x[n] − y[n−1]), a = 1 − e<sup>−2π·kesim/fs</sup></td></tr>
+<tr><td>3. Zarf</td><td><code>mstosamps</code>, <code>slide</code></td><td>Gürlük değerine atak ve bitiş süreleriyle yumuşakça ulaşır.</td></tr>
+<tr><td>4. Çıkış</td><td><code>*</code>, <code>clip -1 1</code>, <code>out 1</code></td><td>filtreli ses × zarf × seviye, taşmaya karşı sınırlama</td></tr>
+</table>
+<table>
+<tr><th>param</th><th>Başlangıç</th><th>Aralık</th><th>Anlamı</th><th>Teensy'de kontrol</th></tr>
+<tr><td><code>dalga</code></td><td>1</td><td>1–4</td><td>1 testere, 2 üçgen, 3 kare, 4 sinüs</td><td>Nektar pad 1–4</td></tr>
+<tr><td><code>kesim</code></td><td>3000</td><td>20–12000 Hz</td><td>filtre kesim frekansı</td><td>Nektar pot</td></tr>
+<tr><td><code>atak</code></td><td>20</td><td>1–5000 ms</td><td>açılma süresi</td><td>Nektar pot</td></tr>
+<tr><td><code>bitis</code></td><td>300</td><td>1–5000 ms</td><td>kapanma süresi</td><td>Nektar pot</td></tr>
+<tr><td><code>seviye</code></td><td>0.8</td><td>0–1</td><td>ana ses seviyesi</td><td>Nektar pot / fader</td></tr>
+</table>
+
+<!-- ================= AŞAMALAR ================= -->
+<h2>8. Çalışma aşamaları</h2>
+<p>Her aşama ayrı bir Arduino sketch'idir. Bir aşama test edilip çalıştığı görülmeden sonrakine geçilmez.</p>
+<table class="uzun">
+<tr><th style="width:15%">Aşama</th><th style="width:33%">Ne yapılıyor</th><th style="width:22%">Kullanılan araçlar</th><th style="width:30%">Test – beklenen sonuç</th></tr>
+<tr><td><b>Max – Bölüm 1</b><br>gen~ synth</td><td>Dalgalar, filtre, zarf, çıkış. Max'te Nektar ile deneme. C++'a dışa aktarma.</td><td>Max gen~</td><td>4 dalga duyuluyor, kesim değişince ses boğuklaşıyor, nota bırakınca ses kapanıyor.</td></tr>
+<tr><td><b>0 – Kurulum</b></td><td>Arduino IDE 2 + Teensyduino kurulumu</td><td>Blink örneği</td><td>Kart üstündeki LED yanıp sönüyor.</td></tr>
+<tr><td><b>1 – Ses çıkışı</b></td><td>440 Hz sinüs → DAC</td><td><code>AudioSynthWaveform</code>, <code>AudioOutputI2S</code></td><td>Kulaklıkta temiz 440 Hz ton (La).</td></tr>
+<tr><td><b>2 – Nektar</b></td><td>MIDI mesajlarını okuma, potların CC numaralarını bulma. Geçici 4 sesli synth.</td><td><code>USBHost_t36</code>, <code>MIDIDevice</code>, Audio Library synth nesneleri</td><td>Serial Monitor'de nota/CC değerleri; klavye çalınınca ses.</td></tr>
+<tr><td><b>2b – gen~ → Teensy</b></td><td>Dışa aktarılan gen~ kodunu <code>AudioGenSynth</code> nesnesiyle çalıştırma</td><td>gen~ C++ kodu, genlib</td><td>Max'teki ses ile Teensy'deki ses aynı.</td></tr>
+<tr><td><b>3 – Analog giriş</b></td><td>A2'den ses okuma, seviyeyi ölçme, sesi doğrudan çıkışa verme</td><td><code>AudioInputAnalog</code>, <code>AudioAnalyzePeak</code></td><td>Bağlama çalınınca seviye artıyor; çıkışta bağlamanın sesi duyuluyor.</td></tr>
+<tr><td><b>4 – Perde takibi</b></td><td>Hz ve olasılık değerini ölçme. Önce telefondan test tonu, sonra bağlama.</td><td><code>AudioAnalyzeNoteFrequency</code> (YIN)</td><td>440 Hz test tonu ≈ 440 Hz okunuyor.</td></tr>
+<tr><td><b>5 – Çalgı modu</b></td><td>Ölçülen perde → gen~ frekans girişi; gürlük → ses seviyesi; gürültü kapısı</td><td>Aşama 2b + 4</td><td>Bağlama çalınınca synth aynı perdeden (komalarla) çalıyor.</td></tr>
+<tr><td><b>6 – Sample motoru</b></td><td>SD karttaki zurna/ney kayıtlarını ölçülen perdeye kaydırarak çalma (hız = ölçülen perde ÷ kaydın perdesi)</td><td><code>SD</code>, değişken hızlı oynatıcı</td><td>Bağlama çalınınca zurna sesi aynı perdeden; uzun notalar kesilmiyor.</td></tr>
+<tr><td><b>7 – Birleştirme</b></td><td>Tek program: mod butonu, çalgı seçimi, LED, potlarla ayar. Gecikme ölçümü.</td><td><code>Bounce</code>, hepsi</td><td>Bilgisayarsız, adaptörle çalışan cihaz.</td></tr>
+<tr><td><b>8 – İsteğe bağlı</b></td><td>Ayarları kaydetme, kutulama</td><td>EEPROM / SD</td><td>—</td></tr>
+</table>
+
+<h2>9. Riskler ve yedek planlar</h2>
+<table>
+<tr><th style="width:35%">Risk</th><th>Yedek plan</th></tr>
+<tr><td><code>AudioInputAnalog</code>'un Teensy 4.1'de beklenen kalitede çalışmaması (Aşama 3)</td><td>Teensyduino'daki ADC kütüphanesiyle özel bir giriş nesnesi yazmak ya da Teensy 4 Audio Shield (Rev D) kullanmak.</td></tr>
+<tr><td>gen~ dışa aktarma kodunun Teensy'de derlenmemesi ya da yavaş çalışması</td><td>32 bit float ayarı (genlib). Olmazsa aynı synth'i Teensy Audio Library nesneleriyle kurmak.</td></tr>
+<tr><td>Perde takibinin gecikmesi ya da oktav hataları</td><td>Eşik ve olasılık ayarı, 50–2000 Hz sınırı, yumuşatma. Gecikme ölçülüp tezde raporlanır.</td></tr>
+<tr><td>Klavyenin USB host'tan yeterli güç alamaması</td><td>Klavyeyi kendi adaptörüyle beslemek. Gerekirse beslemeli USB hub.</td></tr>
+<tr><td>Bellek: PSRAM yok (RAM ≈ 1 MB)</td><td>Kısa, mono, 16 bit kayıtlar; SD'den akışla okuma.</td></tr>
+</table>
+
+<h2>10. Tez için ölçümler</h2>
+<table>
+<tr><th style="width:22%">Ölçüm</th><th>Yöntem</th></tr>
+<tr><td><b>Gecikme</b></td><td>Bağlamanın ham sesi ve Teensy çıkışı aynı anda iki kanala kaydedilir. İki dalga biçimi arasındaki zaman farkı ölçülür.</td></tr>
+<tr><td><b>Perde doğruluğu</b></td><td>Bilinen test tonları ve bağlamanın komalı perdeleri çalınır. Ölçülen Hz ile referans değer arasındaki fark <b>cent</b> olarak hesaplanır.</td></tr>
+<tr><td><b>Dinleme testi</b></td><td>Dinleyicilere synth ve sample sesleri dinletilir. Doğallık ve perdeye uyum puanlanır.</td></tr>
+</table>
+
+<h2>11. Şu anki durum</h2>
+<table>
+<tr><th>İş</th><th>Durum</th></tr>
+<tr><td>gen~ – Adım 1 Dalgalar, Adım 2 Filtre</td><td class="durum-ok">Tamamlandı, Max'te denendi</td></tr>
+<tr><td>gen~ – Adım 3 Zarf</td><td class="durum-su">Devam ediyor</td></tr>
+<tr><td>gen~ – Adım 4 Çıkış, Adım 5 Nektar testi, Adım 6 Dışa aktarma</td><td class="durum-bek">Sırada</td></tr>
+<tr><td>Devre kurulumu (lehim + breadboard)</td><td class="durum-su">Hazırlanıyor (Ek A)</td></tr>
+<tr><td>Teensy Aşama 0–7</td><td class="durum-bek">Devre kurulunca başlayacak</td></tr>
+</table>
+
+<!-- ================= EK ================= -->
+<div class="sayfa"></div>
+<h2 style="background:#5a6b7d">Ek A – Adım adım devre kurulumu</h2>
+<div class="uyari"><b>Önce:</b> Kablo takarken Teensy'nin USB'si takılı olmasın. 5V sadece VIN'den DAC'a gider. UMC22 çıkış seviyesi düşük-orta. Kulaklığı ilk seferde kısık sesle dinle.</div>
+<h3>Breadboard kuralları</h3>
+<ul>
+<li>Aynı numaralı sırada <b>a–e</b> delikleri birbirine bağlıdır. <b>f–j</b> delikleri de kendi aralarında bağlıdır.</li>
+<li>Ortadaki oluk iki yarıyı birbirinden ayırır.</li>
+<li>Kenardaki raylar boydan boya bağlıdır: kırmızı = +, mavi = −. Sol raylar: <b>+ = 3,3V</b>, <b>− = GND</b>.</li>
+<li>"Teensy'nin X pinine bağla" = X pininin <b>sırasındaki boş deliğe</b> kablo tak.</li>
+</ul>
+<h3>Lehim listesi</h3>
+<table>
+<tr><th>#</th><th>Ne</th><th>Dikkat</th></tr>
+<tr><td>L1</td><td>Teensy 4.1'e iki sıra erkek pin başlığı (24'er)</td><td>Pinler aşağı baksın.</td></tr>
+<tr><td>L2</td><td>USB uzatma kablosunun 4 teli → Teensy USB host pinleri</td><td>Önce Ek A.5'teki renk kontrolü. Teller kartın üstünden çıksın.</td></tr>
+<tr><td>L3</td><td>PCM5102A'ya 6'lı pin başlığı</td><td>—</td></tr>
+<tr><td>L4</td><td>PCM5102A arka yüz köprüleri: 1 = L, 2 = L, 3 = H, 4 = L</td><td>Önce mevcut durumu kontrol et.</td></tr>
+<tr><td>L5</td><td>Jak kablosunun 2 teline jumper uç</td><td>—</td></tr>
+</table>
+<h2>Ek A.1 – Teensy'yi yerleştir</h2>
+<div class="adim"><span class="k"></span><span class="no">1</span><div class="t">Breadboard'u önüne <b>dik</b> koy. <b>1. sıra üstte</b>, a sütunu solda olsun.</div></div>
+<div class="adim"><span class="k"></span><span class="no">2</span><div class="t">Teensy'yi <b>USB ağzı yukarı</b> bakacak şekilde tut. Üzerindeki yazılar sana dönük olsun.</div></div>
+<div class="adim"><span class="k"></span><span class="no">3</span><div class="t">Teensy'yi oluğun üstüne koy. <b>En üstteki pinler 1. sıraya</b> girsin. Sol pinler <b>c</b>, sağ pinler <b>g</b> sütununa denk gelsin. USB ağzı breadboard'un üst kenarından taşar, bu normal.</div></div>
+<div class="adim"><span class="k"></span><span class="no">4</span><div class="t">İki başparmağınla, pinleri eğmeden <b>yavaşça ve eşit</b> bastır. Teensy breadboard'a tam oturmalı.</div></div>
+<div class="adim"><span class="k"></span><span class="no">5</span><div class="t">Kontrol: Teensy'nin solunda <b>a, b</b> delikleri, sağında <b>h, i, j</b> delikleri boş kalmalı. Kabloları bu boş deliklere takacağız.</div></div>
+<div class="adim"><span class="k"></span><span class="no">6</span><div class="t">Pin kartıyla kontrol et: sol 1. sıra = <b>GND</b>, sağ 1. sıra = <b>VIN</b>, sağ 11. sıra = <b>16 (A2)</b>, sol 15. sıra = <b>3.3V</b>.</div></div>
+<div class="not"><b>Kural:</b> "Teensy'nin X pinine bağla" = X pininin bulunduğu <b>sıradaki boş deliğe</b> kablo tak. Örneğin VIN 1. sıranın sağındaysa kabloyu <b>1. sıra h</b> deliğine takarsın.</div>
+
+<h2>Ek A.2 – Güç rayları</h2>
+<div class="adim"><span class="k"></span><span class="no">7</span><div class="t"><b>Siyah</b> kablo: <b>sol 1. sıra a</b> (Teensy GND) → sol <b>− (mavi) ray</b>.</div></div>
+<div class="adim"><span class="k"></span><span class="no">8</span><div class="t"><b>Kırmızı</b> kablo: <b>sol 15. sıra a</b> (Teensy 3.3V) → sol <b>+ (kırmızı) ray</b>.</div></div>
+<div class="uyari">Adım 8'de kablo <b>3.3V</b>'a gidiyor, <b>VIN'e değil</b>. + raya asla VIN (5V) bağlama.</div>
+
+<h2>Ek A.3 – Ses çıkışı: PCM5102A (Aşama 1 için)</h2>
+<div class="adim"><span class="k"></span><span class="no">9</span><div class="t">PCM5102A'nın 6 pinini <b>j sütununa</b>, <b>25. sıradan 30. sıraya</b> kadar tak. Modülün gövdesi <b>sağa</b>, breadboard'un dışına taşsın.</div></div>
+<div class="adim"><span class="k"></span><span class="no">10</span><div class="t">Modülün üstündeki pin yazılarını oku ve aşağıdaki tabloya yaz (ör. 25. sıra = SCK):</div></div>
+<table>
+<tr><th>Sıra</th><td>25</td><td>26</td><td>27</td><td>28</td><td>29</td><td>30</td></tr>
+<tr><th>PCM pin adı</th><td><span class="bos"></span></td><td><span class="bos"></span></td><td><span class="bos"></span></td><td><span class="bos"></span></td><td><span class="bos"></span></td><td><span class="bos"></span></td></tr>
+</table>
+<p>Şimdi 6 kablo takacaksın. Her kablonun <b>bir ucu</b> PCM pininin sırasındaki boş deliğe (f, g, h ya da i), <b>diğer ucu</b> Teensy pininin sırasındaki boş deliğe (h, i ya da j) gider:</p>
+<div class="adim"><span class="k"></span><span class="no">11</span><div class="t"><b>VIN</b> yazan PCM pini → Teensy <b>VIN</b> (sağ <b>1.</b> sıra). <i>Kırmızı kablo.</i></div></div>
+<div class="adim"><span class="k"></span><span class="no">12</span><div class="t"><b>GND</b> yazan PCM pini → Teensy <b>GND</b> (sağ <b>2.</b> sıra). <i>Siyah kablo.</i></div></div>
+<div class="adim"><span class="k"></span><span class="no">13</span><div class="t"><b>BCK</b> → Teensy <b>pin 21</b> (sağ <b>6.</b> sıra). <i>Sarı kablo.</i></div></div>
+<div class="adim"><span class="k"></span><span class="no">14</span><div class="t"><b>LCK</b> → Teensy <b>pin 20</b> (sağ <b>7.</b> sıra). <i>Yeşil kablo.</i></div></div>
+<div class="adim"><span class="k"></span><span class="no">15</span><div class="t"><b>DIN</b> → Teensy <b>pin 7</b> (<b>sol</b> <b>9.</b> sıra, a ya da b deliği). <i>Mavi kablo.</i> Bu kablo Teensy'nin üstünden karşıya geçer, sorun değil.</div></div>
+<div class="adim"><span class="k"></span><span class="no">16</span><div class="t"><b>SCK</b> → Teensy <b>GND</b> (sağ <b>15.</b> sıra). <i>Siyah kablo.</i> Böylece modül kendi saatini kullanır.</div></div>
+<div class="adim"><span class="k"></span><span class="no">17</span><div class="t">Kontrol: 6 kabloyu tek tek bu listeyle karşılaştır. Breadboard'un <b>fotoğrafını çek</b>.</div></div>
+<div class="not"><b>Burada dur.</b> Devrenin geri kalanı Aşama 3'e kadar gerekmiyor. İstersen önce Aşama 1'i (440 Hz ses) dene, sonra G'ye geç. İkisini aynı gün de yapabilirsin.</div>
+
+<!-- ======================= BÖLÜM G ======================= -->
+
+<h2>Ek A.4 – Ses girişi devresi (UMC22 → A2)</h2>
+<p><b>Ne işe yarar:</b> UMC22'nin sesi artı ve eksi arasında salınır. Teensy ise sadece 0 ile 3,3V arasını okuyabilir. Bu devre sesi <b>1,65V'un etrafına</b> oturtur. Max'teki <code>+~ 0.5</code> gibi düşün: sesi ortaya kaydırır.</p>
+
+<svg viewBox="0 0 640 200" width="100%">
+ <g stroke="#111" stroke-width="2" fill="none">
+  <path d="M110,20 L110,40"/><rect x="100" y="40" width="20" height="40" fill="#f7e9c8"/><path d="M110,80 L110,150"/>
+  <rect x="100" y="110" width="20" height="40" fill="#f7e9c8" transform="translate(0,0)"/>
+  <path d="M110,150 L110,180"/>
+  <path d="M110,95 L30,95"/><path d="M110,95 L220,95"/><rect x="220" y="85" width="50" height="20" fill="#f7e9c8"/><path d="M270,95 L340,95"/>
+  <path d="M340,75 L340,115"/><path d="M356,75 L356,115"/><path d="M356,95 L450,95"/>
+  <path d="M520,180 L520,150"/>
+ </g>
+ <circle cx="110" cy="95" r="4" fill="#111"/><circle cx="460" cy="95" r="6" fill="#c0392b"/>
+ <g font-size="12" fill="#111">
+  <text x="90" y="14">3,3V (+ ray)</text><text x="128" y="64">10 kΩ (adım 18)</text><text x="128" y="134">10 kΩ (adım 19)</text>
+  <text x="85" y="196">GND (− ray)</text><text x="490" y="196">GND (− ray)</text>
+  <text x="2" y="90" font-weight="bold">A2</text><text x="2" y="108" font-size="10">(adım 20)</text>
+  <text x="120" y="88" font-size="10">26. sıra = düğüm</text>
+  <text x="218" y="78">1 kΩ (adım 21)</text>
+  <text x="324" y="70" font-weight="bold">+</text><text x="360" y="70" font-weight="bold">−</text><text x="318" y="135">10 µF (adım 22)</text>
+  <text x="472" y="92">jak UÇ (adım 24)</text><text x="472" y="140">jak GÖVDE (adım 25)</text>
+ </g>
+</svg>
+
+<div class="adim"><span class="k"></span><span class="no">18</span><div class="t"><b>10 kΩ direnç</b> (kahverengi-siyah-turuncu): bir bacağı sol <b>+ ray</b>, diğer bacağı <b>26. sıra a</b>.</div></div>
+<div class="adim"><span class="k"></span><span class="no">19</span><div class="t">İkinci <b>10 kΩ direnç</b>: bir bacağı <b>26. sıra b</b>, diğer bacağı sol <b>− ray</b>.</div></div>
+<div class="adim"><span class="k"></span><span class="no">20</span><div class="t"><b>Kablo</b>: <b>26. sıra c</b> → Teensy <b>A2</b> (sağ <b>11.</b> sıra, h deliği). <i>Turuncu kablo.</i> Teensy'nin üstünden geçer.</div></div>
+<div class="adim"><span class="k"></span><span class="no">21</span><div class="t"><b>1 kΩ direnç</b> (kahverengi-siyah-kırmızı): bir bacağı <b>26. sıra d</b>, diğer bacağı <b>28. sıra d</b>.</div></div>
+<div class="adim"><span class="k"></span><span class="no">22</span><div class="t"><b>Kondansatör</b>: <b>uzun bacak (+)</b> → <b>28. sıra e</b>. <b>Kısa bacak (−, gövdedeki beyaz şeritli taraf)</b> → <b>30. sıra e</b>.</div></div>
+<div class="uyari">Kondansatörün yönü önemli. Uzun bacak (+) 1 kΩ'un olduğu 28. sıraya gidecek. Ters takarsan devre çalışmaz, kondansatör de zarar görebilir.</div>
+<div class="adim"><span class="k"></span><span class="no">23</span><div class="t">Jak kablosunda hangi telin <b>UÇ (tip)</b> olduğunu bul. Multimetreyi <b>bip (süreklilik)</b> moduna al. Bir probu jakın <b>en sivri ucuna</b> değdir, diğer probu tellere sırayla değdir. Bip öten tel = <b>UÇ</b>. Öteki tel = <b>GÖVDE</b>.</div></div>
+<div class="adim"><span class="k"></span><span class="no">24</span><div class="t">Jakın <b>UÇ</b> teli → <b>30. sıra a</b>. Kondansatörün kısa bacağıyla aynı sıradadır, yani birbirine bağlanır.</div></div>
+<div class="adim"><span class="k"></span><span class="no">25</span><div class="t">Jakın <b>GÖVDE</b> teli → sol <b>− ray</b>.</div></div>
+<div class="adim"><span class="k"></span><span class="no">26</span><div class="t"><b>Ölçüm:</b> Teensy'yi USB'ye tak. Multimetreyi <b>DC V</b> moduna al. Siyah probu <b>− ray</b>'a, kırmızı probu <b>26. sıra e</b> deliğine değdir. Ekranda <b>yaklaşık 1,6–1,7V</b> görmelisin. Görmezsen USB'yi çıkar ve bana yaz.</div></div>
+<div class="adim"><span class="k"></span><span class="no">27</span><div class="t">USB'yi çıkar. Jakı <b>UMC22'nin çıkışına</b> tak. UMC22'nin çıkış düğmesini <b>düşük</b> başlat.</div></div>
+
+<!-- ======================= BÖLÜM H ======================= -->
+
+<h2>Ek A.5 – Nektar klavye için USB kablosu (lehimden önce)</h2>
+<p>Kesilmiş USB uzatma kablosunun <b>dişi ucu</b> Nektar'a takılacak. İçindeki 4 telin hangisinin ne olduğunu bulacaksın.</p>
+<svg viewBox="0 0 360 120" width="320">
+ <rect x="40" y="20" width="240" height="70" rx="6" fill="#ccc" stroke="#555" stroke-width="2"/>
+ <rect x="60" y="62" width="200" height="16" fill="#333"/>
+ <g fill="#d4a017"><rect x="78" y="34" width="26" height="12"/><rect x="128" y="34" width="22" height="12"/><rect x="172" y="34" width="22" height="12"/><rect x="218" y="34" width="26" height="12"/></g>
+ <g font-size="11" fill="#111"><text x="84" y="108">1</text><text x="134" y="108">2</text><text x="178" y="108">3</text><text x="226" y="108">4</text></g>
+ <text x="290" y="60" font-size="10">← plastik dil</text><text x="290" y="74" font-size="10">altta</text>
+</svg>
+<div class="adim"><span class="k"></span><span class="no">28</span><div class="t">Dişi USB ucunun ağzına bak: <b>plastik dil altta</b>, metal şeritler üstte olsun. Soldan sağa: <b>1 = 5V</b>, <b>2 = D−</b>, <b>3 = D+</b>, <b>4 = GND</b>.</div></div>
+<div class="adim"><span class="k"></span><span class="no">29</span><div class="t">Multimetreyi <b>bip</b> moduna al. Bir probu 1 numaralı şeride değdir, diğer probu tellere sırayla değdir. Bip öten telin rengini yaz. 2, 3 ve 4 için tekrarla.</div></div>
+<table>
+<tr><th>Şerit</th><th>Görev</th><th>Genelde</th><th>Senin kablonda</th><th>Teensy USB host pini</th></tr>
+<tr><td>1</td><td>5V</td><td>kırmızı</td><td><span class="bos"></span></td><td>5V</td></tr>
+<tr><td>2</td><td>D−</td><td>beyaz</td><td><span class="bos"></span></td><td>D−</td></tr>
+<tr><td>3</td><td>D+</td><td>yeşil</td><td><span class="bos"></span></td><td>D+</td></tr>
+<tr><td>4</td><td>GND</td><td>siyah</td><td><span class="bos"></span></td><td>GND</td></tr>
+</table>
+<div class="adim"><span class="k"></span><span class="no">30</span><div class="t">Bu tabloyu hocaya göster. Hoca telleri Teensy'nin üstündeki <b>USB host</b> yazan 5'li pin sırasına lehimler (Bölüm B, L2).</div></div>
+<div class="uyari">5V ile GND'yi karıştırma! Emin değilsen lehimden önce tablonun fotoğrafını bana at.</div>
+<div class="adim"><span class="k"></span><span class="no">31</span><div class="t">Lehimden sonra: Teensy'yi USB'ye tak, Nektar'ı dişi uca tak. <b>Nektar'ın ışıkları yanmalı.</b></div></div>
+
+
+<h3>Butonlar</h3>
+<p>Butonlar Aşama 6–7'de eklenecek (pin 2–5 → buton → GND). Yarım boy breadboard'da yer kalmadığı için yerleri o aşamada belirlenecek.</p>
+</body></html>
