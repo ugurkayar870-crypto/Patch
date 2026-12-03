@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1100" viewBox="0 0 800 1100">
+<rect width="800" height="1100" fill="white"/>
+<rect x="20" y="20" width="760" height="1060" rx="30" fill="none" stroke="black" stroke-width="5"/>
+<g fill="white" stroke="black" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+<path d="M230 260 C230 430 340 470 350 570 C356 650 305 790 290 870 L510 870 C495 790 444 650 450 570 C460 470 570 430 570 260 Z"/>
+<ellipse cx="400" cy="260" rx="170" ry="45"/><ellipse cx="400" cy="260" rx="150" ry="35" stroke-width="3"/>
+<ellipse cx="400" cy="870" rx="110" ry="25"/>
+<path d="M262 360 Q400 410 538 360" fill="none"/><path d="M300 440 Q400 480 500 440" fill="none"/>
+<polyline points="262,372 285,430 308,372 331,430 354,372 377,430 400,372 423,430 446,372 469,430 492,372 515,430 538,372" fill="none" stroke-width="4"/>
+<path d="M350 570 Q400 590 450 570" fill="none"/>
+<circle cx="400" cy="650" r="18"/>
+<circle cx="400" cy="730" r="18"/>
+<circle cx="400" cy="810" r="18"/>
+<polygon points="140.0,520.0 150.6,545.4 178.0,547.6 157.1,565.6 163.5,592.4 140.0,578.0 116.5,592.4 122.9,565.6 102.0,547.6 129.4,545.4"/>
+<polygon points="660.0,520.0 670.6,545.4 698.0,547.6 677.1,565.6 683.5,592.4 660.0,578.0 636.5,592.4 642.9,565.6 622.0,547.6 649.4,545.4"/>
+<g transform="translate(150,800) scale(1)"><ellipse cx="0" cy="0" rx="16" ry="12" transform="rotate(-20)"/><line x1="14" y1="-4" x2="14" y2="-70"/><path d="M14 -70 Q 40 -55 34 -30" fill="none"/></g>
+<g transform="translate(640,780) scale(1.1)"><ellipse cx="0" cy="0" rx="16" ry="12" transform="rotate(-20)"/><line x1="14" y1="-4" x2="14" y2="-70"/><path d="M14 -70 Q 40 -55 34 -30" fill="none"/></g>
+<g transform="translate(400,140) scale(0.8)"><ellipse cx="0" cy="0" rx="16" ry="12" transform="rotate(-20)"/><line x1="14" y1="-4" x2="14" y2="-70"/><path d="M14 -70 Q 40 -55 34 -30" fill="none"/></g>
+</g>
+<text x="400.0" y="1040" text-anchor="middle" font-family="DejaVu Sans" font-weight="bold" font-size="90" fill="white" stroke="black" stroke-width="4" letter-spacing="6">DARBUKA</text>
+</svg>

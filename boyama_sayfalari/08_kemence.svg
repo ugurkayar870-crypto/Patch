@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1100" viewBox="0 0 800 1100">
+<rect width="800" height="1100" fill="white"/>
+<rect x="20" y="20" width="760" height="1060" rx="30" fill="none" stroke="black" stroke-width="5"/>
+<g fill="white" stroke="black" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+<path d="M180 940 Q300 520 660 150" fill="none" stroke-width="12"/>
+<path d="M180 940 Q300 520 660 150" fill="none" stroke="white" stroke-width="3"/>
+<line x1="200" y1="915" x2="645" y2="170" stroke-width="3"/>
+<rect x="170" y="880" width="30" height="50" rx="6" transform="rotate(30 185 905)"/>
+<path d="M370 270 C360 220 360 170 400 160 C440 170 440 220 430 270 Z"/>
+<line x1="378" y1="175" x2="378" y2="120"/><ellipse cx="378" cy="112" rx="10" ry="14"/>
+<line x1="400" y1="175" x2="400" y2="120"/><ellipse cx="400" cy="112" rx="10" ry="14"/>
+<line x1="422" y1="175" x2="422" y2="120"/><ellipse cx="422" cy="112" rx="10" ry="14"/>
+<path d="M400 250 C470 250 520 380 520 570 C520 770 470 870 400 870 C330 870 280 770 280 570 C280 380 330 250 400 250 Z"/>
+<path d="M340 440 A28 28 0 0 1 340 496 Z"/><path d="M460 440 A28 28 0 0 0 460 496 Z"/>
+<rect x="360" y="590" width="80" height="14" rx="4"/>
+<path d="M370 820 L430 820 L425 850 L375 850 Z"/>
+<line x1="385" y1="820" x2="385" y2="200" stroke-width="2"/>
+<line x1="400" y1="820" x2="400" y2="200" stroke-width="2"/>
+<line x1="415" y1="820" x2="415" y2="200" stroke-width="2"/>
+<g transform="translate(620,450) scale(1)"><ellipse cx="0" cy="0" rx="16" ry="12" transform="rotate(-20)"/><line x1="14" y1="-4" x2="14" y2="-70"/><path d="M14 -70 Q 40 -55 34 -30" fill="none"/></g>
+<polygon points="640.0,680.0 650.6,705.4 678.0,707.6 657.1,725.6 663.5,752.4 640.0,738.0 616.5,752.4 622.9,725.6 602.0,707.6 629.4,705.4"/>
+<g transform="translate(160,300) scale(1.1)"><ellipse cx="0" cy="0" rx="16" ry="12" transform="rotate(-20)"/><line x1="14" y1="-4" x2="14" y2="-70"/><path d="M14 -70 Q 40 -55 34 -30" fill="none"/></g>
+<polygon points="150.0,530.0 157.9,549.1 178.5,550.7 162.8,564.2 167.6,584.3 150.0,573.5 132.4,584.3 137.2,564.2 121.5,550.7 142.1,549.1"/>
+</g>
+<text x="400.0" y="1040" text-anchor="middle" font-family="DejaVu Sans" font-weight="bold" font-size="90" fill="white" stroke="black" stroke-width="4" letter-spacing="6">KEMENÇE</text>
+</svg>

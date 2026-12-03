@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1100" viewBox="0 0 800 1100">
+<rect width="800" height="1100" fill="white"/>
+<rect x="20" y="20" width="760" height="1060" rx="30" fill="none" stroke="black" stroke-width="5"/>
+<g fill="white" stroke="black" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+<path d="M170 400 L170 720 A230 60 0 0 0 630 720 L630 400 Z"/>
+<ellipse cx="400" cy="400" rx="230" ry="60"/><ellipse cx="400" cy="400" rx="205" ry="48" stroke-width="3"/>
+<path d="M170 440 A230 60 0 0 0 630 440" fill="none"/>
+<path d="M170 680 A230 60 0 0 0 630 680" fill="none"/>
+<polyline points="185,461 228,720 271,490 314,736 357,499 400,740 443,499 486,736 529,490 572,720 615,461" fill="none" stroke-width="4"/>
+<g transform="rotate(35 560 230)"><rect x="548" y="130" width="24" height="230" rx="10"/><ellipse cx="560" cy="125" rx="34" ry="40"/></g>
+<g transform="rotate(-30 230 240)"><rect x="224" y="120" width="12" height="250" rx="6"/></g>
+<polygon points="140.0,845.0 149.3,867.3 173.3,869.2 155.0,884.9 160.6,908.3 140.0,895.8 119.4,908.3 125.0,884.9 106.7,869.2 130.7,867.3"/>
+<polygon points="660.0,845.0 669.3,867.3 693.3,869.2 675.0,884.9 680.6,908.3 660.0,895.8 639.4,908.3 645.0,884.9 626.7,869.2 650.7,867.3"/>
+<g transform="translate(400,190) scale(0.9)"><ellipse cx="0" cy="0" rx="16" ry="12" transform="rotate(-20)"/><line x1="14" y1="-4" x2="14" y2="-70"/><path d="M14 -70 Q 40 -55 34 -30" fill="none"/></g>
+</g>
+<text x="400.0" y="1040" text-anchor="middle" font-family="DejaVu Sans" font-weight="bold" font-size="90" fill="white" stroke="black" stroke-width="4" letter-spacing="6">DAVUL</text>
+</svg>
