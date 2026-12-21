@@ -16,7 +16,7 @@ GEN = [
     ('t_sub', 1, 9, 40, 335, '- 1', 2, 1, None),
     ('q_mul', 1, 9, 160, 245, '* 2', 2, 1, None),
     ('q_sub', 1, 9, 160, 290, '- 1', 2, 1, None),
-    ('p_dalga', 1, 9, 290, 260, 'param dalga 1 @min 1 @max 4', 0, 1, None),
+    ('p_dalga', 1, 9, 260, 260, 'param dalga 1 @min 1 @max 4', 0, 1, None),
     ('sel', 1, 9, 100, 400, 'selector 4', 5, 1, 96),
     ('out1_1', 1, 1, 100, 470, 'out 1', 1, 0, None),
     ('p_kesim', 2, 9, 480, 15, 'param kesim 3000 @min 20 @max 12000', 0, 1, None),
@@ -323,19 +323,21 @@ def uret():
 </div>""")
     p.append(kutu('not', "Temaları sırayla yap. Her aşamada birkaç kısa adım var. Aşamanın sonundaki <b>deneme</b> kısmını mutlaka yap. "
                   "Takılırsan bana yeri yaz, örneğin <b>“Tema 3, Aşama 3.2, adım 4”</b>. Bir ekran görüntüsü de at.", 'Nasıl kullanılır:'))
-    p.append('<h3>Nerede kaldık?</h3>')
-    p.append(tablo(['Tema', 'Konu', 'Senin PDF\'inde', 'Durum'], [
-        ['0', 'Hazırlık', '–', '<span class="ok">✓ yapıldı</span>'],
-        ['1', 'Dalgalar', 'Adım 1', '<span class="ok">✓ yapıldı</span>'],
-        ['2', 'Filtre', 'Adım 2', '<span class="ok">✓ yapıldı</span>'],
-        ['3', 'Zarf', 'Adım 3', '<span class="su">▶ şimdi burada</span>'],
-        ['4', 'Çıkış (seviye, clip)', 'Adım 4', '<span class="bek">sırada</span>'],
-        ['5', "Max'te Nektar ile çalma", 'Adım 5', '<span class="bek">sırada</span>'],
-        ['6', 'Dışa aktarma (C++)', 'Adım 6', '<span class="bek">sırada</span>'],
+    p.append('<h3>Temalar</h3>')
+    p.append(tablo(['Tema', 'Konu', 'Senin PDF\'inde', 'Bitti mi?'], [
+        ['0', 'Hazırlık', '–', '☐'],
+        ['1', 'Dalgalar', 'Adım 1', '☐'],
+        ['2', 'Filtre', 'Adım 2', '☐'],
+        ['3', 'Zarf', 'Adım 3', '☐'],
+        ['4', 'Çıkış (seviye, clip)', 'Adım 4', '☐'],
+        ['5', "Max'te Nektar ile çalma", 'Adım 5', '☐'],
+        ['6', 'Dışa aktarma (C++)', 'Adım 6', '☐'],
         ['7', 'Tez için kayıt', '–', 'her temada'],
     ], genislik=['10%', '42%', '20%', '28%']))
+    p.append(kutu('not', "Patch'i baştan kuruyorsan Tema 0–3 için <b>max_baslangic.pdf</b>'i kullan: orada her aşamanın ayrı çizimi var. "
+                  "Sonra bu rehberde Tema 4'ten devam et.", 'Baştan mı kuruyorsun?'))
     p.append(kutu('neden', "<b>Şu an önce Max'i bitirmen daha mantıklı.</b> Devre için Teensy'ye düz pin lehimlenmesi gerekiyor; "
-                  "o bitene kadar breadboard'da ilerleyemeyiz. Bu arada Tema 3–6'yı bitir. Teensy'deki Aşama 2b, Tema 6'da "
+                  "o bitene kadar breadboard'da ilerleyemeyiz. Bu arada Max'teki temaları bitir. Teensy'deki Aşama 2b, Tema 6'da "
                   "dışa aktaracağın dosyaları kullanacak. Aşama 0 (Blink) ise lehimsiz, istediğin an yapılabilir.",
                   'Önce Max mi, önce devre mi?'))
     p.append('<h3>Ne kuruyoruz?</h3>')
@@ -358,7 +360,7 @@ def uret():
                   "<b>Soluk</b> olanlar önceki temalardan kalanlardır. Max'te kablolar gri olur; yeşil sadece bu rehberde.", 'Şekiller:'))
 
     # ---------------- Tema 0
-    p.append('<h2 style="margin-top:20px">Tema 0 – Hazırlık <span class="etiket">✓ yapıldı</span></h2>')
+    p.append('<h2 style="margin-top:20px">Tema 0 – Hazırlık</h2>')
     p.append(asama('Aşama 0.1 – Klasör ve patch', [
         "Masaüstünde (ya da Belgeler'de) <b>baglama_synth</b> adında bir klasör aç. İçine <b>gen_export</b> adında boş bir klasör daha aç. Tema 6'da lazım olacak.",
         "Max'te <b>File &gt; New Patcher</b>.",
@@ -372,7 +374,7 @@ def uret():
                                "<code>~</code> yoktur: gen~'deki <code>phasor</code>, MSP'deki <code>phasor~</code> ile aynı işi yapar.", 'Neden:')))
 
     # ---------------- Tema 1
-    p.append('<div class="sayfa"></div><h2>Tema 1 – Dalgalar <span class="etiket">✓ yapıldı · PDF Adım 1</span></h2>')
+    p.append('<h2 style="margin-top:20px">Tema 1 – Dalgalar <span class="etiket">PDF Adım 1</span></h2>')
     p.append('<p><b>Amaç:</b> 4 dalga üretmek ve <code>dalga</code> param\'ıyla birini seçmek.</p>')
     p.append(sekil(gen_sekli(1), 'Tema 1 sonunda gen~ penceresi.'))
     p.append(asama('Aşama 1.1 – Testere', [
@@ -406,7 +408,7 @@ def uret():
                                   "4 sinüs: düz, flüt gibi. Sayıyı 440 yapınca perde yükselir.", 'Beklenen:')))
 
     # ---------------- Tema 2
-    p.append('<div class="sayfa"></div><h2>Tema 2 – Filtre <span class="etiket">✓ yapıldı · PDF Adım 2</span></h2>')
+    p.append('<div class="sayfa"></div><h2>Tema 2 – Filtre <span class="etiket">PDF Adım 2</span></h2>')
     p.append('<p><b>Amaç:</b> Tiz sesleri kısmak. <code>kesim</code> frekansının üstü boğuklaşır. Max\'teki <code>onepole~</code> ile aynı iş.</p>')
     p.append(kutu('neden', "Her yeni örnek, bir önceki çıkıştan yeni sese doğru <b>biraz</b> ilerler:<br>"
                   "<b>y[n] = y[n−1] + a · (x[n] − y[n−1])</b>, &nbsp; <b>a = 1 − e<sup>−2π · kesim / samplerate</sup></b><br>"
@@ -437,7 +439,7 @@ def uret():
     ], ek_sonra=kutu('beklenen', "200: çok boğuk · 3000: orta · 12000: parlak. Sinüste (dalga 4) fark az duyulur; bu normal.", 'Beklenen:')))
 
     # ---------------- Tema 3
-    p.append('<div class="sayfa"></div><h2>Tema 3 – Zarf <span class="etiket">▶ şimdi · PDF Adım 3</span></h2>')
+    p.append('<div class="sayfa"></div><h2>Tema 3 – Zarf <span class="etiket">PDF Adım 3</span></h2>')
     p.append("<p><b>Amaç:</b> Ses aniden değil, yavaşça açılsın ve kapansın. Bundan sonra <code>in 2</code> 1 olunca ses çalar, "
              "0 olunca susar. <b>atak</b> = açılma süresi, <b>bitis</b> = kapanma süresi (ms).</p>")
     p.append(sekil(gen_sekli(3), 'Tema 3 sonunda gen~ penceresi. Yeşil olanlar bu temada eklenecek.'))

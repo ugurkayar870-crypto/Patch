@@ -198,7 +198,8 @@ class Yama:
         self.N = []
         self.kenar = kenar
 
-    def kutu(self, k, x, y, yazi, nin=1, nout=1, tur='obj', w=None, yeni=False, eski=False, tema=None):
+    def kutu(self, k, x, y, yazi, nin=1, nout=1, tur='obj', w=None, yeni=False, eski=False, tema=None,
+             hayalet=False):
         if w is None:
             if tur in ('num', 'flo'):
                 w = 58
@@ -210,7 +211,7 @@ class Yama:
                 w = max(36, round(7.2 * len(yazi) + 14))
         h = 44 if tur == 'ezdac' else 22
         self.B[k] = dict(x=x, y=y, w=w, h=h, yazi=yazi, nin=nin, nout=nout, tur=tur,
-                         yeni=yeni, eski=eski, tema=tema)
+                         yeni=yeni, eski=eski, tema=tema, hayalet=hayalet)
         self.sira.append(k)
 
     def _port(self, b, i, n):
@@ -226,8 +227,8 @@ class Yama:
         b = self.B[k]
         return self._port(b, i, b['nout']), b['y'] + b['h']
 
-    def kablo(self, a, ao, b, bi, sinyal=False, via=(), yeni=False, eski=False):
-        self.K.append((a, ao, b, bi, sinyal, tuple(via), yeni, eski))
+    def kablo(self, a, ao, b, bi, sinyal=False, via=(), yeni=False, eski=False, sil=False):
+        self.K.append((a, ao, b, bi, sinyal, tuple(via), yeni, eski, sil))
 
     def not_(self, x, y, yazi, size=10, fill='#9fd3ff', anchor='start'):
         self.N.append((x, y, yazi, size, fill, anchor))
@@ -258,9 +259,20 @@ class Yama:
              f'xmlns="http://www.w3.org/2000/svg">']
         o.append(R(x0, y0, w, h, fill='#3a3a3a', rx=8))
         # kablolar
-        for (a, ao, b, bi, sinyal, via, yeni, eski) in self.K:
+        for (a, ao, b, bi, sinyal, via, yeni, eski, sil) in self.K:
             p = [self.cikis(a, ao)] + list(via) + [self.giris(b, bi)]
             d = 'M' + ' L'.join(f'{x:.1f},{y:.1f}' for x, y in p)
+            if sil:
+                # silinecek kablo: kırmızı kesik çizgi ve ortasında ✗
+                o.append(f'<path d="{d}" stroke="#ff5a5a" stroke-width="2.6" fill="none" '
+                         f'stroke-dasharray="6 4" stroke-linejoin="round"/>')
+                if len(p) == 2:
+                    mx, my = (p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2
+                else:
+                    mx, my = p[len(p) // 2]
+                o.append(C(mx, my, 9, fill='#3a3a3a', stroke='#ff5a5a', sw=1.5))
+                o.append(T(mx, my + 5, '✗', 14, '#ff5a5a', 'middle', 'bold'))
+                continue
             op = ' opacity="0.45"' if eski else ''
             if yeni:
                 o.append(f'<path d="{d}" stroke="#6ee87a" stroke-width="6" fill="none" '
@@ -279,6 +291,12 @@ class Yama:
             b = self.B[k]
             x, y, w_, h_ = b['x'], b['y'], b['w'], b['h']
             tur = b['tur']
+            if b.get('hayalet'):
+                # eski yerini gösteren kesik çizgili kutu (taşınan nesne)
+                o.append(R(x, y, w_, h_, fill='none', stroke='#9a9a9a', sw=1.4, rx=2,
+                           ek='stroke-dasharray="4 3"'))
+                o.append(T(x + 6, y + 15.5, b['yazi'], 12, '#9a9a9a'))
+                continue
             o.append('<g opacity="0.5">' if b['eski'] else '<g>')
             if tur == 'comment':
                 o.append(T(x, y + 15, b['yazi'], 11, '#dcdcdc'))
