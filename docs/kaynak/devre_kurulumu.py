@@ -429,7 +429,7 @@ def uret():
         ['☐', '2 × 10 kΩ ve 1 × 1 kΩ direnç', 'Renkleri aşağıda.'],
         ['☐', '1 × 10 µF elektrolitik kondansatör', 'Bacakları aşağıda.'],
         ['☐', 'Ucu kesik jak kablosu', 'UMC22 çıkışından breadboard\'a.'],
-        ['☐', 'Kesilmiş USB uzatma kablosu: <b>iki yarısı da</b>', 'Dişi uçlu yarı Nektar için. Erkek uçlu yarıyı atma, tel testinde lazım.'],
+        ['☐', 'Kesilmiş USB uzatma kablosu: <b>iki yarısı da</b>', "Dişi uçlu yarı Teensy'ye lehimlenir; Nektar kendi kablosuyla bu dişi uca takılır. Erkek uçlu yarıyı atma, tel testinde lazım."],
         ['☐', 'Multimetre', 'Okuldan ödünç alınabilir.'],
         ['☐', '2 portlu 5V USB adaptör', 'Teensy ve UMC22 için.'],
         ['<b style="color:#c0392b">!</b>', '<b>2,54 mm DÜZ erkek pin header</b>, 40\'lık, <b>2 şerit</b>',
@@ -470,8 +470,11 @@ def uret():
     # ---------------- 3
     p.append('<h2 style="margin-top:18px">3. Lehimden önce: kabloları tanı</h2>')
     p.append("<h3>3a. USB kablosu: hangi tel 5V, hangisi GND?</h3>")
-    p.append("<p>Nektar'ın USB kablosu Teensy'ye lehimlenecek. 5V ile GND ters olursa klavye zarar görebilir. "
+    p.append("<p>Teensy'ye, kesilmiş <b>USB uzatma kablosunun dişi uçlu yarısı</b> lehimlenecek. Nektar'ın kendi kablosu "
+             "<b>kesilmez</b>: bu dişi uca takılır. 5V ile GND ters olursa klavye zarar görebilir. "
              "Bu yüzden renklere güvenmeden <b>ölçerek</b> buluyoruz.</p>")
+    p.append(kutu('not', "Nektar → <b>Nektar'ın kendi kablosu</b> → uzatma kablosunun <b>dişi ucu</b> → 4 tel → Teensy <b>USB HOST</b>. "
+                  "Herhangi bir USB uzatma kablosu (bir ucu erkek, bir ucu dişi) olur; özel bir kablo gerekmez.", 'Bağlantı zinciri:'))
     p.append(sekil(svg_usb_olcum(), "Erkek uçlu yarıyı adaptöre tak, kırmızı ile siyah tel arasını ölç."))
     p.append(S("Kesilmiş USB uzatma kablosunun <b>erkek uçlu</b> yarısını bul. Dişi uçlu yarının öbür parçası."))
     p.append(S("Kesik uçtaki 4 telin uçlarını 5 mm soy. Uçları birbirinden ayır, birbirine <b>değmesin</b>."))
@@ -519,7 +522,7 @@ def uret():
         ['L1', 'Teensy 4.1: iki kenar, 24\'er pin (toplam 48)',
          "Düz pin şeritlerinden 24'er pin kes. Şeritlerin <b>uzun ucunu</b> breadboard'a tak: c ve g sütunu, 1–24. sıra. "
          "Teensy'yi <b>çip yukarı</b> bakacak şekilde üstüne oturt ve lehimle. Breadboard pinleri dik tutar."],
-        ['L2', 'Teensy USB HOST: 4 tel',
+        ['L2', 'Teensy USB HOST: uzatma kablosunun dişi uçlu yarısındaki 4 tel',
          "Kartın içindeki 5'li <b>USB HOST</b> deliklerine: 5V ← kırmızı, D− ← beyaz, D+ ← yeşil, GND ← siyah "
          "(Bölüm 3a'daki tabloya göre). Teller kartın <b>ÜSTÜNDEN</b> çıksın. Buraya aşağı bakan pin "
          "<b>lehimlenmez</b>: breadboard'a girer ve kısa devre yapar."],
@@ -601,7 +604,7 @@ def uret():
     # ---------------- 8
     p.append('<h2 style="margin-top:18px">8. Nektar\'ı bağla <span class="etiket">→ Aşama 2</span></h2>')
     p.append(S("USB HOST tellerinin breadboard'a ya da başka bir kabloya <b>değmediğini</b> kontrol et."))
-    p.append(S("Teensy'yi USB'ye tak. Sonra Nektar'ı dişi USB ucuna tak."))
+    p.append(S("Teensy'yi USB'ye tak. Sonra Nektar'ı <b>kendi USB kablosuyla</b> dişi USB ucuna tak."))
     p.append(kutu('beklenen', "Nektar'ın ışıkları yanar. Yanmazsa <b>hemen çıkar</b> ve bana yaz.", 'Beklenen:'))
     p.append("<p>Notaları ekranda görmek Aşama 2'de, kodla olacak.</p>")
     p.append(kutu('not', "Işıklar sönük ya da titrek yanarsa: klavyenin arkasında güç adaptörü girişi varsa onu adaptörle beslemeyi deneriz. "
