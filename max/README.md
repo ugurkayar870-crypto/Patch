@@ -23,3 +23,21 @@ param'lar: `dalga` (1–4), `kesim` (20–12000 Hz), `atak` / `bitis` (1–5000 
 - Max Console'da kırmızı hata var mı?
 - Testere sesi parlak, sinüs yumuşak mı? `kesim`'i 200'e indirince ses boğuklaşıyor mu?
 - Tezin için gen~ içinin ekran görüntüsünü al.
+
+---
+
+# baglama_synth_demo.maxpat – Max prototipi (hocaya gösterim)
+
+Çalışan test patch'indeki gen~ synth aynen kullanılır. Üstüne çalgı modu eklendi.
+
+1. **Mod:** `1` = Çalgı (bağlama), `2` = Klavye (Nektar). Açılışta çalgı modu seçilidir.
+2. **Çalgı modu:** `adc~` → `fzero~` (perde, Hz) ve `peakamp~` (gürlük) → gen~.
+   - Ekranda ölçülen **Hz**, en yakın **nota** ve **cent sapması** görünür (komalı perdelerde ± cent).
+   - **12 tona yuvarla** kutusu: KAPALI = komalar korunur (tez noktası), AÇIK = piyano gibi 12 ton.
+   - Ayarlar: giriş kazancı, hassasiyet, kapı eşiği (gürültü kapısı).
+3. **Klavye modu:** `notein` → `mtof` → gen~ (test patch'iyle aynı).
+4. **Ses motoru:** gen~ + ayarlar (dalga, kesim, atak, bitis, seviye) + `exportcode`.
+
+Hazırlık: UMC22'yi USB ile bilgisayara bağla, piezo 2. girişte (INST). Max: Options > Audio Status →
+giriş ve çıkış aygıtı UMC22. Mac mikrofon izni sorarsa izin ver. Hoparlör düğmesine (ezdac~) tıkla.
+`kaynak/demo_uret.py` bu patch'i üretir.
