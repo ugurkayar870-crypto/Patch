@@ -41,3 +41,13 @@ param'lar: `dalga` (1–4), `kesim` (20–12000 Hz), `atak` / `bitis` (1–5000 
 Hazırlık: UMC22'yi USB ile bilgisayara bağla, piezo 2. girişte (INST). Max: Options > Audio Status →
 giriş ve çıkış aygıtı UMC22. Mac mikrofon izni sorarsa izin ver. Hoparlör düğmesine (ezdac~) tıkla.
 `kaynak/demo_uret.py` bu patch'i üretir.
+
+---
+
+# ders1_teensy_max.maxpat – Ders 1: Teensy'den Max'e veri
+
+Teensy tarafı: `ders1_max_arduino/ders1_max_arduino.ino`. Teensy her 50 ms'de bir `512 1.65 1` gibi bir satır
+gönderir (A2 değeri, volt, buton). Max'te `[serial]` bu satırı harf harf alır:
+`sel 10 13` (satır sonu) → `zl group` (harfleri topla) → `itoa` (yazıya çevir) → `fromsymbol` (sayılara çevir) → `unpack`.
+Butona basınca `s mod` ile demo patch'in modu değişir. Son üründe bilgisayar yok; bu bağlantı geliştirme
+ve ölçüm (ör. Aşama 4'te ölçülen perdeyi kaydetmek) içindir. `kaynak/ders1_uret.py` bu patch'i üretir.
