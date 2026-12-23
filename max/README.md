@@ -46,8 +46,12 @@ giriş ve çıkış aygıtı UMC22. Mac mikrofon izni sorarsa izin ver. Hoparlö
 
 # ders1_teensy_max.maxpat – Ders 1: Teensy'den Max'e veri
 
-Teensy tarafı: `ders1_max_arduino/ders1_max_arduino.ino`. Teensy her 50 ms'de bir `512 1.65 1` gibi bir satır
-gönderir (A2 değeri, volt, buton). Max'te `[serial]` bu satırı harf harf alır:
-`sel 10 13` (satır sonu) → `zl group` (harfleri topla) → `itoa` (yazıya çevir) → `fromsymbol` (sayılara çevir) → `unpack`.
-Butona basınca `s mod` ile demo patch'in modu değişir. Son üründe bilgisayar yok; bu bağlantı geliştirme
-ve ölçüm (ör. Aşama 4'te ölçülen perdeyi kaydetmek) içindir. `kaynak/ders1_uret.py` bu patch'i üretir.
+İki videonun (oliver thurley, *Max + Arduino* 1. ve 2. bölüm) Teensy'ye uyarlanmış hâli. Adım adım anlatım:
+`docs/ders_max_teensy.pdf`. Teensy kodları: `ders1_max_arduino/adim2_blink`, `adim4_buton`, `adim5_seri`,
+`adim8_uc_deger` (bu patch sonuncusuyla çalışır).
+
+Teensy her 20 ms'de bir `0 127 254` gibi bir satır gönderir (buton, A2 sensör, sensör × 2). Max'te `[serial]` bu
+satırı harf harf alır: `sel 10 13` (satır sonu) → `zl group` (harfleri topla) → `itoa` (yazıya çevir) →
+`fromsymbol` (sayılara çevir) → `unpack 0 0 0`. Buton `cycle~`'ı açıp kapatır (videodaki gibi) ve `s mod` ile demo
+patch'in modunu değiştirir. Son üründe bilgisayar yok; bu bağlantı geliştirme ve ölçüm içindir.
+`kaynak/ders1_uret.py` bu patch'i üretir.

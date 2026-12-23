@@ -205,6 +205,8 @@ class Yama:
                 w = 58
             elif tur == 'ezdac':
                 w = 44
+            elif tur == 'tog':
+                w = 22
             elif tur == 'msg':
                 w = max(30, round(7.2 * len(yazi) + 14))
             else:
@@ -303,7 +305,7 @@ class Yama:
                 o.append('</g>')
                 continue
             dolgu = {'obj': '#262626', 'msg': '#5b5b5b', 'num': '#262626', 'flo': '#262626',
-                     'ezdac': '#2f2f2f'}[tur]
+                     'ezdac': '#2f2f2f', 'tog': '#262626'}[tur]
             cizgi, kal = '#6a6a6a', 1
             if b['yeni']:
                 cizgi, kal = '#6ee87a', 2.4
@@ -335,6 +337,9 @@ class Yama:
             elif tur in ('num', 'flo'):
                 o.append(f'<path d="M{x + 4},{y + 6} L{x + 10},{y + 11} L{x + 4},{y + 16}z" fill="#c8c8c8"/>')
                 o.append(T(x + 14, y + 15.5, b['yazi'], 12, '#ffffff'))
+            elif tur == 'tog':
+                o.append(L(x + 6, y + 6, x + w_ - 6, y + h_ - 6, '#d0d0d0', 2)
+                         + L(x + w_ - 6, y + 6, x + 6, y + h_ - 6, '#d0d0d0', 2))
             elif tur == 'ezdac':
                 cx, cy = x + 22, y + 22
                 o.append(f'<path d="M{cx - 10},{cy - 5} L{cx - 4},{cy - 5} L{cx + 3},{cy - 11} '
