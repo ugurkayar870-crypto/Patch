@@ -229,97 +229,190 @@ def svg_teensy_pin():
     return ''.join(o)
 
 
-def svg_yerlesim():
-    """Bütün devrenin breadboard üstündeki yerleşimi (üstten)."""
-    P = 18
-    X = dict(a=84, b=102, c=120, d=138, e=156, f=210, g=228, h=246, i=264, j=282)
-    RLp, RLm, RRp, RRm = 30, 48, 318, 336
-    def Y(r): return 60 + (r - 1) * P
-    def H(c, r): return (X[c], Y(r))
-    o = [svg_ac(450, 705, genislik='430')]
+# ------------------------------------------------------------------ breadboard yerleşimi (gruplu)
+P_ = 18
+X_ = dict(a=84, b=102, c=120, d=138, e=156, f=210, g=228, h=246, i=264, j=282)
+RAY_ = {'+': 30, '-': 48}
+
+
+def _Y(r):
+    return 60 + (r - 1) * P_
+
+
+def _nokta(ad):
+    """'25h' → 25. sıra h deliği; '+15' / '-28' → sol + / − rayının o sıradaki deliği."""
+    if ad[0] in '+-':
+        return (RAY_[ad[0]], _Y(int(ad[1:])))
+    return (X_[ad[-1]], _Y(int(ad[:-1])))
+
+
+def _delik_adi(ad):
+    if ad[0] == '+':
+        return '+ ray'
+    if ad[0] == '-':
+        return '− ray'
+    return ad
+
+
+# (ad, grup, renk, başlangıç, bitiş, eğri kontrol 1, eğri kontrol 2, başlangıç yazısı, bitiş yazısı)
+# yazı = (dx, dy, hizalama): rozetin yanına deliğin adı yazılır
+KABLOLAR = [
+    ('K1', 1, '#1b1b1b', '1a', '-2', (80, 40), (44, 60), (14, 4, 'start'), (0, 22, 'middle')),
+    ('K2', 1, '#d32f2f', '15a', '+15', (80, 290), (34, 290), (14, 4, 'start'), (0, 24, 'middle')),
+    ('K3', 2, '#d32f2f', '25h', '1h', (335, 470), (345, 80), (-14, 4, 'end'), (14, 4, 'start')),
+    ('K4', 2, '#1b1b1b', '26h', '2h', (318, 488), (326, 100), (-14, 4, 'end'), (14, 4, 'start')),
+    ('K5', 2, '#6b6b6b', '30h', '15h', (326, 570), (326, 330), (-14, 4, 'end'), (14, 4, 'start')),
+    ('K6', 3, '#27ae60', '27h', '7h', (296, 505), (312, 190), (-14, 4, 'end'), (14, 4, 'start')),
+    ('K7', 3, '#2e6fd8', '28h', '9a', (196, 470), (70, 250), (-14, 4, 'end'), (14, 4, 'start')),
+    ('K8', 3, '#f1c40f', '29h', '6h', (304, 540), (304, 170), (-14, 4, 'end'), (14, 4, 'start')),
+    ('K9', 4, '#ef7d10', '26c', '11h', (118, 430), (250, 300), (0, -13, 'middle'), (14, 4, 'start')),
+]
+
+
+def _rozet_k(p, ad, renk):
+    r = 10.5 if len(ad) <= 2 else 12.5
+    kenar = '#b9950b' if renk == '#f1c40f' else renk
+    return (C(p[0], p[1], r, fill='#ffffff', stroke=kenar, sw=2.6)
+            + T(p[0], p[1] + 3.4, ad, 9, '#111', 'middle', 'bold'))
+
+
+def _yazi(p, metin, konum):
+    dx, dy, hiza = konum
+    return T(p[0] + dx * 1.15, p[1] + dy, metin, 10, '#1f3b57', hiza, 'bold',
+             'paint-order="stroke" stroke="#ffffff" stroke-width="3"')
+
+
+def _grup_ciz(g, rozetli):
+    s = []
+    for (ad, gg, renk, a, b, c1, c2, ya, yb) in KABLOLAR:
+        if gg != g:
+            continue
+        p1, p2 = _nokta(a), _nokta(b)
+        s.append(kablo(p1, p2, renk, c1, c2))
+        if rozetli:
+            s.append(_rozet_k(p1, ad, renk) + _rozet_k(p2, ad, renk))
+            s.append(_yazi(p1, _delik_adi(a), ya) + _yazi(p2, _delik_adi(b), yb))
+    if g == 4:
+        s.append(direnc(_nokta('+26'), _nokta('26a'), ['kahve', 'siyah', 'turuncu', 'altin'], (0, -13), 26))
+        s.append(direnc(_nokta('26b'), _nokta('-28'), ['kahve', 'siyah', 'turuncu', 'altin'], (-4, 2), 24))
+        s.append(direnc(_nokta('26d'), _nokta('28d'), ['kahve', 'siyah', 'kirmizi', 'altin'], (0, 0), 22))
+        ex, y28, y30 = X_['e'], _Y(28), _Y(30)
+        s.append(L(ex, y28, ex, y28 + 6, '#8d8d8d', 1.7) + L(ex, y30 - 6, ex, y30, '#8d8d8d', 1.7))
+        s.append(C(ex, (y28 + y30) / 2, 11, fill='#2b4c9b', stroke='#1b3266'))
+        s.append(R(ex - 7, (y28 + y30) / 2 + 3, 14, 5, fill='#cfd8ea', rx=2))
+        s.append(T(ex + 14, y28 + 2, '+', 11, '#1b3266', 'middle', 'bold'))
+        s.append(C(ex, y28, 2.3, '#555') + C(ex, y30, 2.3, '#555'))
+        s.append(C(X_['e'], _Y(26), 6.5, stroke='#e74c3c', sw=2))
+        p_uc, p_gov = _nokta('30a'), _nokta('-29')
+        s.append(kablo(p_uc, (100, 650), '#c0392b', (84, 615), (100, 630)))
+        s.append(kablo(p_gov, (70, 650), '#8a8a8a', (48, 605), (70, 628)))
+        s.append(R(50, 650, 70, 18, fill='#1b1b1b', rx=5))
+        s.append(R(120, 653, 60, 12, fill='#c8c8c8', stroke='#888'))
+        s.append(R(180, 653, 4, 12, fill='#1b1b1b'))
+        s.append('<path d="M184,653 L196,653 Q203,659 196,665 L184,665z" fill="#c8c8c8" stroke="#888"/>')
+        s.append(T(130, 690, 'jak → UMC22 arka çıkış', 10, '#333', 'middle'))
+        for x, y, t in ((48, 486, 'R1'), (86, 552, 'R2'), (122, 532, 'R3'), (176, 570, 'C1'), (176, 506, 'ölç')):
+            s.append(T(x, y, t, 9, '#7a3d00', 'start', 'bold'))
+        if rozetli:
+            s.append(_rozet_k(p_uc, 'K10', '#c0392b') + _rozet_k((100, 650), 'K10', '#c0392b'))
+            s.append(_rozet_k(p_gov, 'K11', '#8a8a8a') + _rozet_k((70, 650), 'K11', '#8a8a8a'))
+            s.append(_yazi(p_uc, '30a', (16, 4, 'start')) + _yazi(p_gov, '− ray', (-18, -8, 'middle')))
+            s.append(_yazi((100, 650), 'UÇ', (16, 4, 'start')) + _yazi((70, 650), 'GÖVDE', (-14, 4, 'end')))
+    return ''.join(s)
+
+
+def svg_tahta(aktif=(1, 2, 3, 4), soluk=(), rozetli=True, genislik='430'):
+    """Breadboard üstten. aktif gruplar normal (adlı), soluk gruplar silik çizilir."""
+    hepsi = tuple(aktif) + tuple(soluk)
+    yuk = 705 if 4 in hepsi else 625
+    o = [svg_ac(450, yuk, genislik=genislik)]
     o.append(R(10, 34, 344, 584, fill='#f5f4ef', stroke='#c4c3bb', sw=1.5, rx=10))
     o.append(R(172, 40, 22, 572, fill='#e4e3dc'))
     for x, col in ((21, '#d33'), (57, '#2a6fd6'), (309, '#d33'), (345, '#2a6fd6')):
         o.append(L(x, 44, x, 608, col, 1.6))
-    for x, s, col in ((30, '+', '#d33'), (48, '−', '#2a6fd6'), (318, '+', '#d33'), (336, '−', '#2a6fd6')):
-        o.append(T(x, 28, s, 14, col, 'middle', 'bold'))
+    for x, sg, col in ((30, '+', '#d33'), (48, '−', '#2a6fd6'), (318, '+', '#d33'), (336, '−', '#2a6fd6')):
+        o.append(T(x, 28, sg, 14, col, 'middle', 'bold'))
     for r in range(1, 31):
-        y = Y(r)
-        for x in X.values():
+        y = _Y(r)
+        for x in X_.values():
             o.append(R(x - 2.5, y - 2.5, 5, 5, fill='#3f3f3f'))
         if r % 6:
-            for x in (RLp, RLm, RRp, RRm):
+            for x in (30, 48, 318, 336):
                 o.append(R(x - 2.5, y - 2.5, 5, 5, fill='#3f3f3f'))
         o.append(T(70, y + 3, str(r), 8, '#777', 'middle'))
         o.append(T(297, y + 3, str(r), 8, '#777', 'middle'))
-    for c, x in X.items():
+    for c, x in X_.items():
         o.append(T(x, 50, c, 9, '#555', 'middle'))
         o.append(T(x, 613, c, 9, '#555', 'middle'))
-    # --- Teensy
-    tx1, tx2, ty1, ty2 = X['c'] - 10, X['g'] + 10, Y(1) - 10, Y(24) + 10
+    # Teensy
+    tx1, tx2, ty1, ty2 = X_['c'] - 10, X_['g'] + 10, _Y(1) - 10, _Y(24) + 10
     cx = (tx1 + tx2) / 2
     o.append(R(tx1, ty1, tx2 - tx1, ty2 - ty1, fill='#1f7a3b', stroke='#0e4a22', sw=1.5, rx=4))
     o.append(R(cx - 20, ty1 - 22, 40, 26, fill='#cfcfcf', stroke='#777', rx=3))
     o.append(T(cx, ty1 - 5, 'USB', 8, '#444', 'middle'))
-    o.append(R(cx - 26, Y(7), 52, 52, fill='#2b2b2b', rx=2))
-    o.append(T(cx, Y(7) + 30, 'NXP', 9, '#999', 'middle'))
+    o.append(R(cx - 26, _Y(7), 52, 52, fill='#2b2b2b', rx=2))
+    o.append(T(cx, _Y(7) + 30, 'NXP', 9, '#999', 'middle'))
     o.append(R(cx - 17, ty2 - 30, 34, 34, fill='#b9b9b9', stroke='#888', rx=2))
     o.append(T(cx, ty2 - 10, 'SD', 8, '#555', 'middle'))
     for r in range(1, 25):
-        for x in (X['c'], X['g']):
-            o.append(C(x, Y(r), 5.6, '#d9ab3c') + C(x, Y(r), 3.3, '#d8d8d8'))
+        for x in (X_['c'], X_['g']):
+            o.append(C(x, _Y(r), 5.6, '#d9ab3c') + C(x, _Y(r), 3.3, '#d8d8d8'))
     for r, t in {1: 'GND', 9: '7', 15: '3.3V'}.items():
-        o.append(T(X['c'] + 9, Y(r) + 3.2, t, 8.5, '#fff', 'start', 'bold'))
+        o.append(T(X_['c'] + 9, _Y(r) + 3.2, t, 8.5, '#fff', 'start', 'bold'))
     for r, t in {1: 'VIN', 2: 'GND', 6: '21', 7: '20', 11: '16/A2', 15: 'GND'}.items():
-        o.append(T(X['g'] - 9, Y(r) + 3.2, t, 8.5, '#fff', 'end', 'bold'))
-    o.append(T(cx, Y(17), 'TEENSY', 12, '#fff', 'middle', 'bold'))
-    o.append(T(cx, Y(18) + 2, '4.1', 12, '#fff', 'middle', 'bold'))
-    # --- PCM5102A (pinler j sütununda, 25–30. sıra)
-    px1, py1, py2 = X['j'] - 9, Y(25) - 13, Y(30) + 13
-    o.append(R(px1, py1, 124, py2 - py1, fill='#7b4fa3', stroke='#4b2c6b', sw=1.2, rx=4))
-    o.append(R(px1 + 124, (py1 + py2) / 2 - 10, 22, 20, fill='#444', rx=3))
-    for k, nm in enumerate(['VIN', 'GND', 'LCK', 'DIN', 'BCK', 'SCK']):
-        y = Y(25 + k)
-        o.append(C(X['j'], y, 5.2, '#d9ab3c') + C(X['j'], y, 3, '#d8d8d8'))
-        o.append(T(X['j'] + 10, y + 3.2, nm, 8.5, '#fff', 'start', 'bold'))
-    o.append(T(px1 + 84, Y(27) + 3, 'PCM5102A', 10, '#fff', 'middle', 'bold'))
-    o.append(T(px1 + 84, Y(28) + 4, '(örnek sıra)', 7.5, '#e8dcf5', 'middle'))
-    # --- güç kabloları
-    o.append(kablo(H('a', 1), (RLm, Y(2)), '#1b1b1b', (80, 40), (44, 60)))
-    o.append(kablo(H('a', 15), (RLp, Y(15)), '#d32f2f', (80, 290), (34, 290)))
-    # --- giriş devresi (sol alt)
-    o.append(direnc((RLp, Y(26)), H('a', 26), ['kahve', 'siyah', 'turuncu', 'altin'], (0, -13), 26))
-    o.append(direnc(H('b', 26), (RLm, Y(28)), ['kahve', 'siyah', 'turuncu', 'altin'], (-4, 2), 24))
-    o.append(direnc(H('d', 26), H('d', 28), ['kahve', 'siyah', 'kirmizi', 'altin'], (0, 0), 22))
-    ex, y28, y30 = X['e'], Y(28), Y(30)
-    o.append(L(ex, y28, ex, y28 + 6, '#8d8d8d', 1.7) + L(ex, y30 - 6, ex, y30, '#8d8d8d', 1.7))
-    o.append(C(ex, (y28 + y30) / 2, 11, fill='#2b4c9b', stroke='#1b3266'))
-    o.append(R(ex - 7, (y28 + y30) / 2 + 3, 14, 5, fill='#cfd8ea', rx=2))
-    o.append(T(ex + 14, y28 + 2, '+', 11, '#1b3266', 'middle', 'bold'))
-    o.append(C(ex, y28, 2.3, '#555') + C(ex, y30, 2.3, '#555'))
-    o.append(kablo(H('c', 26), H('h', 11), '#ef7d10', (118, 430), (250, 300)))
-    o.append(C(X['e'], Y(26), 6.5, stroke='#e74c3c', sw=2))
-    # jak
-    o.append(kablo(H('a', 30), (100, 650), '#c0392b', (84, 615), (100, 630)))
-    o.append(kablo((RLm, Y(29)), (70, 650), '#8a8a8a', (48, 605), (70, 628)))
-    o.append(R(50, 650, 70, 18, fill='#1b1b1b', rx=5))
-    o.append(R(120, 653, 60, 12, fill='#c8c8c8', stroke='#888'))
-    o.append(R(180, 653, 4, 12, fill='#1b1b1b'))
-    o.append('<path d="M184,653 L196,653 Q203,659 196,665 L184,665z" fill="#c8c8c8" stroke="#888"/>')
-    o.append(T(130, 690, 'jak → UMC22 arka çıkış', 10, '#333', 'middle'))
-    # --- ses çıkışı kabloları (PCM → Teensy)
-    o.append(kablo(H('h', 25), H('j', 1), '#d32f2f', (335, 470), (345, 80)))
-    o.append(kablo(H('g', 26), H('i', 2), '#1b1b1b', (318, 488), (326, 100)))
-    o.append(kablo(H('f', 27), H('i', 7), '#27ae60', (296, 505), (312, 190)))
-    o.append(kablo(H('f', 28), H('b', 9), '#2e6fd8', (196, 470), (70, 250)))
-    o.append(kablo(H('g', 29), H('h', 6), '#f1c40f', (304, 540), (304, 170)))
-    o.append(kablo(H('h', 30), H('j', 15), '#6b6b6b', (326, 570), (326, 330)))
-    # --- etiketler
-    for x, y, s in ((48, 486, 'R1'), (86, 552, 'R2'), (122, 532, 'R3'), (176, 570, 'C1'),
-                    (176, 506, 'ölç'), (110, 630, 'UÇ'), (14, 640, 'GÖVDE')):
-        o.append(T(x, y, s, 9, '#7a3d00', 'start', 'bold'))
+        o.append(T(X_['g'] - 9, _Y(r) + 3.2, t, 8.5, '#fff', 'end', 'bold'))
+    o.append(T(cx, _Y(17), 'TEENSY', 12, '#fff', 'middle', 'bold'))
+    o.append(T(cx, _Y(18) + 2, '4.1', 12, '#fff', 'middle', 'bold'))
+    # PCM5102A (pinler j sütununda, 25–30. sıra)
+    if any(g >= 2 for g in hepsi):
+        px1, py1, py2 = X_['j'] - 9, _Y(25) - 13, _Y(30) + 13
+        o.append(R(px1, py1, 124, py2 - py1, fill='#7b4fa3', stroke='#4b2c6b', sw=1.2, rx=4))
+        o.append(R(px1 + 124, (py1 + py2) / 2 - 10, 22, 20, fill='#444', rx=3))
+        for k, nm in enumerate(['VIN', 'GND', 'LCK', 'DIN', 'BCK', 'SCK']):
+            y = _Y(25 + k)
+            o.append(C(X_['j'], y, 5.2, '#d9ab3c') + C(X_['j'], y, 3, '#d8d8d8'))
+            o.append(T(X_['j'] + 10, y + 3.2, nm, 8.5, '#fff', 'start', 'bold'))
+        o.append(T(px1 + 84, _Y(27) + 3, 'PCM5102A', 10, '#fff', 'middle', 'bold'))
+    for g in soluk:
+        o.append('<g opacity="0.2">' + _grup_ciz(g, False) + '</g>')
+    for g in aktif:
+        o.append(_grup_ciz(g, rozetli))
     o.append('</svg>')
     return ''.join(o)
+
+
+def sw(renk):
+    return f'<span class="sw" style="background:{renk}"></span>'
+
+
+def grup_blok(g, soluk, satirlar):
+    """Grup şekli (solda) ve o grubun kablo tablosu (sağda)."""
+    return ('<div style="break-inside: avoid; page-break-inside: avoid">'
+            + tablo(['Ad', 'Başlangıç (1. uç)', 'Bitiş (2. uç)', 'Görevi'], satirlar,
+                    genislik=['14%', '30%', '30%', '26%'])
+            + '<figure>' + svg_tahta((g,), soluk, True, '450') + '</figure></div>')
+
+
+def kablo_tablosu(a):
+    satir = [
+        ['<b>K1</b>', sw('#1b1b1b') + 'siyah kablo', '<b>1a</b> (Teensy GND)', 'sol <b>− ray</b>', 'toprak (GND)', a['gnd']],
+        ['<b>K2</b>', sw('#d32f2f') + 'kırmızı kablo', '<b>15a</b> (Teensy 3.3V)', 'sol <b>+ ray</b>', '3,3 volt', a['v33']],
+        ['<b>K3</b>', sw('#d32f2f') + 'kırmızı kablo', '<b>25h</b> (PCM VIN)', '<b>1h</b> (Teensy VIN)', '5V besleme', a['vin']],
+        ['<b>K4</b>', sw('#1b1b1b') + 'siyah kablo', '<b>26h</b> (PCM GND)', '<b>2h</b> (Teensy GND)', 'toprak', a['pgnd']],
+        ['<b>K5</b>', sw('#6b6b6b') + 'gri kablo', '<b>30h</b> (PCM SCK)', '<b>15h</b> (Teensy GND)', 'modül kendi saatini kullanır', a['sck']],
+        ['<b>K6</b>', sw('#27ae60') + 'yeşil kablo', '<b>27h</b> (PCM LCK)', '<b>7h</b> (Teensy 20)', 'sol/sağ kanal saati', a['lck']],
+        ['<b>K7</b>', sw('#2e6fd8') + 'mavi kablo', '<b>28h</b> (PCM DIN)', '<b>9a</b> (Teensy 7)', 'ses verisi', a['din']],
+        ['<b>K8</b>', sw('#f1c40f') + 'sarı kablo', '<b>29h</b> (PCM BCK)', '<b>6h</b> (Teensy 21)', 'bit saati', a['bck']],
+        ['<b>R1</b>', '10 kΩ direnç', 'sol <b>+ ray</b>', '<b>26a</b>', "girişi 1,65V'a oturtur", a['r1']],
+        ['<b>R2</b>', '10 kΩ direnç', '<b>26b</b>', 'sol <b>− ray</b>', 'R1 ile birlikte', a['r2']],
+        ['<b>K9</b>', sw('#ef7d10') + 'turuncu kablo', '<b>26c</b>', '<b>11h</b> (Teensy A2)', 'ses girişi', a['a2']],
+        ['<b>R3</b>', '1 kΩ direnç', '<b>26d</b>', '<b>28d</b>', "A2'yi korur", a['r3']],
+        ['<b>C1</b>', '10 µF kondansatör', '<b>28e</b> (+, uzun bacak)', '<b>30e</b> (−, kısa bacak)', "sesi geçirir, DC'yi durdurur", a['c1']],
+        ['<b>K10</b>', 'jak UÇ teli', 'jak', '<b>30a</b>', "ses (UMC22'den)", a['tip']],
+        ['<b>K11</b>', 'jak GÖVDE teli', 'jak', 'sol <b>− ray</b>', 'toprak', a['sleeve']],
+    ]
+    return tablo(['Ad', 'Parça', 'Başlangıç (1. uç)', 'Bitiş (2. uç)', 'Görevi', 'Adım'], satir,
+                 genislik=['7%', '19%', '22%', '22%', '22%', '8%'])
 
 
 def svg_giris_sema():
@@ -557,7 +650,14 @@ def uret():
 
     # ---------------- 6
     p.append('<h2 style="margin-top:18px">6. Teensy\'yi tak, güç rayları</h2>')
-    p.append('@@YERLESIM@@')
+    p.append("<p>Kabloları bundan sonra <b>küçük gruplar</b> hâlinde takacağız. Her kablonun bir adı var: <b>K1, K2, K3…</b> "
+             "(K = kablo). Şekillerde kablonun <b>iki ucunda da aynı ad</b> yazar; yanındaki küçük yazı deliğin adıdır. "
+             "Bir ucu <b>başlangıç</b>, öbür ucu <b>bitiş</b>.</p>")
+    p.append(kutu('not', "<b>26c</b> = 26. sıra, c sütunu. <b>h</b> = Teensy'nin sağındaki ilk boş sütun. "
+                  "<b>a</b> = Teensy'nin solundaki ilk boş sütun. <b>ray</b> = kenardaki uzun + ya da − çizgisi "
+                  "(rayın herhangi bir deliği olur).", 'Delik adı nasıl okunur:'))
+    p.append('<h3>Bütün kablolar (tablo)</h3>')
+    p.append('@@KABLO_TABLOSU@@')
     p.append('<h3>Teensy\'yi yerleştir</h3>')
     p.append(S("Breadboard'u önüne <b>dik</b> koy: 1. sıra üstte, a sütunu solda."))
     p.append(S("Teensy'yi büyük siyah çip <b>yukarı</b>, USB ağzı <b>yukarı</b> bakacak şekilde tut."))
@@ -567,10 +667,14 @@ def uret():
     p.append(S("Kontrol: solda <b>a, b</b>; sağda <b>h, i, j</b> delikleri boş kalmalı. USB HOST telleri breadboard'a değmemeli."))
     p.append(S("Yazıları kontrol et: sol 1. sıra <b>GND</b>, sol 15. sıra <b>3.3V</b> (kartta “3V”), "
                "sağ 1. sıra <b>VIN</b>, sağ 11. sıra <b>16</b>. Kartın alt yüzündeki yazılara ya da pin kartına bak."))
-    p.append('<h3>Güç rayları</h3>')
-    p.append(S("<b>Siyah kablo:</b> <b>1a</b> → sol <b>mavi (−)</b> ray. Teensy'nin GND'si artık − rayında.", 'gnd'))
-    p.append(S("<b>Kırmızı kablo:</b> <b>15a</b> → sol <b>kırmızı (+)</b> ray. Teensy'nin 3.3V'u artık + rayında.", 'v33'))
-    p.append(kutu('uyari', "Kırmızı kablo <b>3.3V'a</b> (sol 15. sıra) gider, <b>VIN'e değil</b>. + rayına asla 5V bağlama.", 'Dikkat:'))
+    p.append('<h3>Grup 1 – Güç (K1, K2)</h3>')
+    p.append(grup_blok(1, (), [
+        ['<b>K1</b> ' + sw('#1b1b1b'), '<b>1a</b> (Teensy GND)', 'sol <b>− ray</b>', 'toprak'],
+        ['<b>K2</b> ' + sw('#d32f2f'), '<b>15a</b> (Teensy 3.3V)', 'sol <b>+ ray</b>', '3,3 volt'],
+    ]))
+    p.append(S("<b>K1</b> (siyah): <b>1a</b> → sol <b>− ray</b> (mavi çizgi). Teensy'nin GND'si artık − rayında.", 'gnd'))
+    p.append(S("<b>K2</b> (kırmızı): <b>15a</b> → sol <b>+ ray</b> (kırmızı çizgi). Teensy'nin 3.3V'u artık + rayında.", 'v33'))
+    p.append(kutu('uyari', "K2 <b>3.3V'a</b> (sol 15. sıra) gider, <b>VIN'e değil</b>. + rayına asla 5V bağlama.", 'Dikkat:'))
     p.append(S("(İsteğe bağlı) USB'yi tak. Multimetre DC V: siyah prob − ray, kırmızı prob + ray. "
                "<b>Yaklaşık 3,3V</b> görmelisin. USB'yi çıkar."))
     p.append(S("Fotoğraf at."))
@@ -578,27 +682,33 @@ def uret():
     # ---------------- 7
     p.append('<h2 style="margin-top:18px">7. Ses çıkışı: PCM5102A <span class="etiket">→ Aşama 1</span></h2>')
     p.append("<p>Teensy sesi dijital olarak (I2S) gönderir. PCM5102A bunu kulaklığın duyabileceği analog sese çevirir.</p>")
-    p.append(S("Önce modülün <b>iki yüzünün fotoğrafını</b> bana at: pin yazıları ve arkadaki köprüler görünsün. "
-               "Yerleşimi birlikte kesinleştirelim."))
+    p.append(S("Önce modülün <b>iki yüzünün fotoğrafını</b> bana at: pin yazıları ve arkadaki köprüler görünsün."))
     p.append(S("Modülün 6 pinini <b>j sütununa, 25–30. sıralara</b> tak. Gövdesi sağa, breadboard'un dışına doğru dursun. "
                "Teensy'ye ve kablolara değmesin.", 'pcm'))
-    p.append(S("Pin yazılarını oku ve tabloya yaz. Çizimdeki sıra sadece örnektir; <b>kendi modülündeki yazıya</b> göre yaz."))
-    p.append(tablo(['Sıra', '25', '26', '27', '28', '29', '30'],
-                   [['PCM pin adı'] + ['<span class="bos" style="min-width:52px"></span>'] * 6]))
-    p.append("<p>Şimdi 6 kablo takacaksın. Her kablonun bir ucu PCM pininin sırasındaki boş deliğe (f, g, h ya da i), "
-             "öbür ucu Teensy pininin sırasındaki boş deliğe (h, i ya da j) girer.</p>")
-    p.append(S("<span class='sw' style='background:#d32f2f'></span><b>VIN</b> → Teensy <b>VIN</b>: sağ <b>1.</b> sıra.", 'vin'))
-    p.append(S("<span class='sw' style='background:#1b1b1b'></span><b>GND</b> → Teensy <b>GND</b>: sağ <b>2.</b> sıra.", 'pgnd'))
-    p.append(S("<span class='sw' style='background:#f1c40f'></span><b>BCK</b> → Teensy <b>pin 21</b>: sağ <b>6.</b> sıra.", 'bck'))
-    p.append(S("<span class='sw' style='background:#27ae60'></span><b>LCK</b> → Teensy <b>pin 20</b>: sağ <b>7.</b> sıra.", 'lck'))
-    p.append(S("<span class='sw' style='background:#2e6fd8'></span><b>DIN</b> → Teensy <b>pin 7</b>: <b>sol 9.</b> sıra (a ya da b). "
-               "Kablo Teensy'nin üstünden geçer, sorun değil.", 'din'))
-    p.append(S("<span class='sw' style='background:#6b6b6b'></span><b>SCK</b> → Teensy <b>GND</b>: sağ <b>15.</b> sıra. "
-               "Böylece modül kendi saatini kullanır.", 'sck'))
-    p.append(S("6 kabloyu bu listeyle tek tek karşılaştır. Fotoğraf at."))
-    p.append(S("Aşama 1: 440 Hz test kodunu ben vereceğim. Kulaklığı modülün jakına tak, sesi kısık başlat."))
-    p.append(kutu('beklenen', "Kulaklıkta temiz, sürekli bir “dııııt” sesi (La notası).", 'Beklenen:'))
-    p.append(kutu('not', "Ses yoksa: arka köprü 3 (XSMT) H mi? VIN ve GND doğru mu? BCK ile LCK yer değiştirmiş olabilir. "
+    p.append(S("Pin yazılarını yukarıdan aşağı oku: <b>VIN, GND, LCK, DIN, BCK, SCK</b> mi? Öyleyse aşağıdaki kablolar aynen geçerli. "
+               "Sıra farklıysa <b>dur</b> ve fotoğraf at: tabloyu senin modülüne göre yeniden yazarım."))
+    p.append('<h3>Grup 2 – Ses kartının beslemesi (K3, K4, K5)</h3>')
+    p.append(grup_blok(2, (1,), [
+        ['<b>K3</b> ' + sw('#d32f2f'), '<b>25h</b> (PCM VIN)', '<b>1h</b> (Teensy VIN)', '5V besleme'],
+        ['<b>K4</b> ' + sw('#1b1b1b'), '<b>26h</b> (PCM GND)', '<b>2h</b> (Teensy GND)', 'toprak'],
+        ['<b>K5</b> ' + sw('#6b6b6b'), '<b>30h</b> (PCM SCK)', '<b>15h</b> (Teensy GND)', 'modül kendi saatini kullanır'],
+    ]))
+    p.append(S("<b>K3</b> (kırmızı): <b>25h</b> → <b>1h</b>. PCM VIN → Teensy VIN.", 'vin'))
+    p.append(S("<b>K4</b> (siyah): <b>26h</b> → <b>2h</b>. PCM GND → Teensy GND.", 'pgnd'))
+    p.append(S("<b>K5</b> (gri): <b>30h</b> → <b>15h</b>. PCM SCK → Teensy GND.", 'sck'))
+    p.append('<h3>Grup 3 – Ses sinyali (K6, K7, K8)</h3>')
+    p.append(grup_blok(3, (1, 2), [
+        ['<b>K6</b> ' + sw('#27ae60'), '<b>27h</b> (PCM LCK)', '<b>7h</b> (Teensy 20)', 'sol/sağ kanal saati'],
+        ['<b>K7</b> ' + sw('#2e6fd8'), '<b>28h</b> (PCM DIN)', '<b>9a</b> (Teensy 7)', 'ses verisi'],
+        ['<b>K8</b> ' + sw('#f1c40f'), '<b>29h</b> (PCM BCK)', '<b>6h</b> (Teensy 21)', 'bit saati'],
+    ]))
+    p.append(S("<b>K6</b> (yeşil): <b>27h</b> → <b>7h</b>. PCM LCK → Teensy 20.", 'lck'))
+    p.append(S("<b>K7</b> (mavi): <b>28h</b> → <b>9a</b>. PCM DIN → Teensy 7. Kablo Teensy'nin üstünden sol tarafa geçer.", 'din'))
+    p.append(S("<b>K8</b> (sarı): <b>29h</b> → <b>6h</b>. PCM BCK → Teensy 21.", 'bck'))
+    p.append(S("K3–K8'i tablodaki başlangıç ve bitiş delikleriyle tek tek karşılaştır. Fotoğraf at."))
+    p.append(S("Aşama 1: <b>asama1_ses_cikisi.ino</b> kodunu Blink'i yüklediğin gibi yükle. Kulaklığı modülün jakına tak, sesi kısık başlat."))
+    p.append(kutu('beklenen', "Kulaklıkta temiz, sürekli bir “dııııt” sesi (La notası). LED saniyede bir yanıp söner.", 'Beklenen:'))
+    p.append(kutu('not', "Ses yoksa: arka köprü 3 (XSMT) H mi? K3 ve K4 doğru mu? K6 ile K8 (LCK ve BCK) yer değiştirmiş olabilir. "
                   "Fotoğraf at, birlikte bakalım.", 'Olmazsa:'))
 
     # ---------------- 8
@@ -632,16 +742,25 @@ def uret():
         ['C1 (10 µF)', "Sesi geçirir, doğru akımı (DC) geçirmez. Böylece ses 1,65V'un etrafında salınır."],
         ['R3 (1 kΩ)', "Teensy'nin A2 pinini fazla gerilime karşı korur."],
     ], genislik=['28%', '72%']))
-    p.append(S("<b>R1 10 kΩ</b>: bir bacağı sol <b>kırmızı (+)</b> ray, diğer bacağı <b>26a</b>.", 'r1'))
-    p.append(S("<b>R2 10 kΩ</b>: bir bacağı <b>26b</b>, diğer bacağı sol <b>mavi (−)</b> ray.", 'r2'))
-    p.append(S("<span class='sw' style='background:#ef7d10'></span><b>Turuncu kablo</b>: <b>26c</b> → Teensy <b>A2 (pin 16)</b>: "
-               "sağ <b>11.</b> sıra. Kablo Teensy'nin üstünden geçer.", 'a2'))
-    p.append(S("<b>R3 1 kΩ</b>: bir bacağı <b>26d</b>, diğer bacağı <b>28d</b>.", 'r3'))
-    p.append(S("<b>C1 10 µF</b>: <b>uzun bacak (+)</b> → <b>28e</b>. <b>Kısa bacak (−, şeritli taraf)</b> → <b>30e</b>.", 'c1'))
+    p.append('<h3>Grup 4 – Giriş devresi (R1, R2, K9, R3, C1, K10, K11)</h3>')
+    p.append(grup_blok(4, (1, 2, 3), [
+        ['<b>R1</b> 10 kΩ', 'sol <b>+ ray</b>', '<b>26a</b>', "girişi 1,65V'a oturtur"],
+        ['<b>R2</b> 10 kΩ', '<b>26b</b>', 'sol <b>− ray</b>', 'R1 ile birlikte'],
+        ['<b>K9</b> ' + sw('#ef7d10'), '<b>26c</b>', '<b>11h</b> (Teensy A2)', 'ses girişi'],
+        ['<b>R3</b> 1 kΩ', '<b>26d</b>', '<b>28d</b>', "A2'yi korur"],
+        ['<b>C1</b> 10 µF', '<b>28e</b> (+, uzun bacak)', '<b>30e</b> (−, kısa bacak)', 'sesi geçirir'],
+        ['<b>K10</b>', 'jak UÇ teli', '<b>30a</b>', 'ses'],
+        ['<b>K11</b>', 'jak GÖVDE teli', 'sol <b>− ray</b>', 'toprak'],
+    ]))
+    p.append(S("<b>R1 10 kΩ</b>: sol <b>+ ray</b> → <b>26a</b>.", 'r1'))
+    p.append(S("<b>R2 10 kΩ</b>: <b>26b</b> → sol <b>− ray</b>.", 'r2'))
+    p.append(S("<b>K9</b> (turuncu): <b>26c</b> → <b>11h</b> (Teensy A2 = pin 16). Kablo Teensy'nin üstünden geçer.", 'a2'))
+    p.append(S("<b>R3 1 kΩ</b>: <b>26d</b> → <b>28d</b>.", 'r3'))
+    p.append(S("<b>C1 10 µF</b>: uzun bacak (+) → <b>28e</b>; kısa bacak (−, şeritli taraf) → <b>30e</b>.", 'c1'))
     p.append(kutu('uyari', "Kondansatörün yönü önemli. Uzun bacak (+) R3'ün olduğu 28. sıraya gider. "
                   "Ters takılırsa devre çalışmaz, kondansatör de zarar görebilir.", 'Dikkat:'))
-    p.append(S("Jakın <b>UÇ</b> teli → <b>30a</b>. Kondansatörün kısa bacağıyla aynı sıradadır, yani birbirine bağlanır.", 'tip'))
-    p.append(S("Jakın <b>GÖVDE</b> teli → sol <b>mavi (−)</b> ray.", 'sleeve'))
+    p.append(S("<b>K10</b> (jakın UÇ teli) → <b>30a</b>. Kondansatörün kısa bacağıyla aynı sıradadır, yani birbirine bağlanır.", 'tip'))
+    p.append(S("<b>K11</b> (jakın GÖVDE teli) → sol <b>− ray</b>.", 'sleeve'))
     p.append(S("<b>Ölçüm:</b> Teensy'yi USB'ye tak. Multimetre DC V: siyah prob <b>− ray</b>, kırmızı prob <b>26e</b>. "
                "USB'yi çıkar.", 'olc'))
     p.append(kutu('beklenen', "<b>1,6–1,7V</b> arası bir değer. 0V ya da 3,3V görürsen bir direnç yanlış yerde: bana yaz.", 'Beklenen:'))
@@ -656,24 +775,10 @@ def uret():
     # ---------------- 12
     p.append('<div class="sayfa"></div><h2>12. Bağlantı özeti</h2>')
     a = S.ad
-    p.append(tablo(['#', 'Nereden', 'Nereye', 'Kablo / parça', 'Adım'], [
-        ['1', 'Teensy GND: <b>1a</b>', 'sol − ray', '<span class="sw" style="background:#1b1b1b"></span>siyah', a['gnd']],
-        ['2', 'Teensy 3.3V: <b>15a</b>', 'sol + ray', '<span class="sw" style="background:#d32f2f"></span>kırmızı', a['v33']],
-        ['3', 'PCM <b>VIN</b>', 'Teensy VIN: sağ 1. sıra', '<span class="sw" style="background:#d32f2f"></span>kırmızı', a['vin']],
-        ['4', 'PCM <b>GND</b>', 'Teensy GND: sağ 2. sıra', '<span class="sw" style="background:#1b1b1b"></span>siyah', a['pgnd']],
-        ['5', 'PCM <b>BCK</b>', 'Teensy 21: sağ 6. sıra', '<span class="sw" style="background:#f1c40f"></span>sarı', a['bck']],
-        ['6', 'PCM <b>LCK</b>', 'Teensy 20: sağ 7. sıra', '<span class="sw" style="background:#27ae60"></span>yeşil', a['lck']],
-        ['7', 'PCM <b>DIN</b>', 'Teensy 7: sol 9. sıra', '<span class="sw" style="background:#2e6fd8"></span>mavi', a['din']],
-        ['8', 'PCM <b>SCK</b>', 'Teensy GND: sağ 15. sıra', '<span class="sw" style="background:#6b6b6b"></span>gri', a['sck']],
-        ['9', 'sol + ray', '<b>26a</b>', 'R1 10 kΩ', a['r1']],
-        ['10', '<b>26b</b>', 'sol − ray', 'R2 10 kΩ', a['r2']],
-        ['11', '<b>26c</b>', 'Teensy A2 (16): sağ 11. sıra', '<span class="sw" style="background:#ef7d10"></span>turuncu', a['a2']],
-        ['12', '<b>26d</b>', '<b>28d</b>', 'R3 1 kΩ', a['r3']],
-        ['13', '<b>28e</b> (+, uzun)', '<b>30e</b> (−, kısa)', 'C1 10 µF', a['c1']],
-        ['14', 'jak UÇ teli', '<b>30a</b>', 'jak kablosu', a['tip']],
-        ['15', 'jak GÖVDE teli', 'sol − ray', 'jak kablosu', a['sleeve']],
-        ['16', 'USB tel: 5V, D−, D+, GND', 'Teensy USB HOST', 'lehim (L2)', '–'],
-    ], genislik=['5%', '27%', '30%', '28%', '10%']))
+    p.append('@@KABLO_TABLOSU@@')
+    p.append("<p>Bunlara ek olarak Nektar'ın USB telleri Teensy'nin USB HOST deliklerine lehimlidir (L2).</p>")
+    p.append('<h3>Bitince böyle görünür</h3>')
+    p.append('@@BITMIS@@')
     p.append('<h3>Sorun giderme</h3>')
     p.append(tablo(['Belirti', 'Olası neden', 'Ne yap'], [
         ["Bilgisayar Teensy'yi görmüyor", 'Kablo sadece şarj ediyor', 'Başka bir micro USB kablo dene.'],
@@ -688,39 +793,16 @@ def uret():
     ], genislik=['28%', '38%', '34%']))
     p.append('<h3>Son kontrol</h3>')
     for t in ["Aşama 0 (Blink) çalıştı.", "Düz pinler alındı ve lehimlendi (L1–L5).",
-              "PCM5102A'nın iki yüzünün fotoğrafı gönderildi.", "Ses çıkışı kablolandı (6 kablo).",
+              "PCM5102A'nın iki yüzünün fotoğrafı gönderildi.", "Ses çıkışı kablolandı (K3–K8).",
               "Nektar'ın ışıkları yandı.", "UMC22 tek başına çalıştı; sesin geldiği çıkış not edildi.",
               "Giriş devresi kuruldu; 26e'de ≈ 1,65V ölçüldü.", "Breadboard'un üstten fotoğrafı çekildi (bana ve tez için)."]:
         p.append(adim('✓', t))
 
     html_ = '\n'.join(p)
     html_ = html_.replace('@@UMC@@', str(S.ad['umc_cikis']))
-    yerlesim = ('<div class="yan"><div style="flex:0 0 430px">' + svg_yerlesim() + '</div><div>'
-                + '<p style="margin-top:0"><b>Bütün devre (üstten).</b> Kablolar ve parçalar bu bölümde ve '
-                  'Bölüm 7 ile 10\'da adım adım takılır.</p>'
-                + tablo(['', 'Ne', 'Adım'], [
-                    ['<span class="sw" style="background:#1b1b1b"></span>', 'GND: 1a → − ray', S.ad['gnd']],
-                    ['<span class="sw" style="background:#d32f2f"></span>', '3.3V: 15a → + ray', S.ad['v33']],
-                    ['<span class="sw" style="background:#7b4fa3"></span>', 'PCM5102A: j25–j30', S.ad['pcm']],
-                    ['<span class="sw" style="background:#d32f2f"></span>', 'VIN → sağ 1', S.ad['vin']],
-                    ['<span class="sw" style="background:#1b1b1b"></span>', 'GND → sağ 2', S.ad['pgnd']],
-                    ['<span class="sw" style="background:#f1c40f"></span>', 'BCK → sağ 6', S.ad['bck']],
-                    ['<span class="sw" style="background:#27ae60"></span>', 'LCK → sağ 7', S.ad['lck']],
-                    ['<span class="sw" style="background:#2e6fd8"></span>', 'DIN → sol 9', S.ad['din']],
-                    ['<span class="sw" style="background:#6b6b6b"></span>', 'SCK → sağ 15', S.ad['sck']],
-                    ['R1', '+ ray → 26a', S.ad['r1']],
-                    ['R2', '26b → − ray', S.ad['r2']],
-                    ['<span class="sw" style="background:#ef7d10"></span>', '26c → sağ 11 (A2)', S.ad['a2']],
-                    ['R3', '26d → 28d', S.ad['r3']],
-                    ['C1', '28e (+) → 30e (−)', S.ad['c1']],
-                    ['UÇ', 'jak ucu → 30a', S.ad['tip']],
-                    ['GÖVDE', 'jak gövdesi → − ray', S.ad['sleeve']],
-                    ['ölç', '26e: ≈ 1,65V', S.ad['olc']],
-                ], sinif='lejant', genislik=['18%', '64%', '18%'])
-                + kutu('not', "PCM5102A'nın pin sırası çizimde <b>örnektir</b>. Kabloları her zaman modülün "
-                              "üstündeki yazıya göre tak.", None)
-                + '</div></div>')
-    html_ = html_.replace('@@YERLESIM@@', yerlesim)
+    html_ = html_.replace('@@KABLO_TABLOSU@@', kablo_tablosu(S.ad))
+    html_ = html_.replace('@@BITMIS@@', sekil(svg_tahta((1, 2, 3, 4), (), False, '360'),
+                                              'Bitince breadboard böyle görünür (hepsi bir arada).'))
     return belge('Bağlama Synth – Devre Kurulumu', html_)
 
 
