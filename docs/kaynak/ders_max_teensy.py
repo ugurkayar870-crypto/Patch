@@ -212,10 +212,10 @@ def uret():
         ['3', '1 · 18:50–24:37', 'Breadboard ve dış LED: <b>bizde atla</b>', '—', k],
         ['4', '1 · 24:37–35:29', 'Buton: basınca LED yanar', '<code>adim4_buton</code>', k],
         ['5', '2 · 00:01–04:49', "Teensy'den bilgisayara: Serial Monitor", '<code>adim5_seri</code>', k],
-        ['6', '2 · 04:49–09:46', "Max'te okuma: <code>serial</code>", 'Max patch', k],
-        ['7', '2 · 09:46–11:48', 'Butonla ses: <code>cycle~</code> ve bizim gen~', 'Max patch', k],
+        ['6', '2 · 04:49–09:46', "Max'te okuma: <code>serial</code>", "Max patch · Teensy'de <code>adim5_seri</code> kalır", k],
+        ['7', '2 · 09:46–11:48', 'Butonla ses: <code>cycle~</code> ve bizim gen~', "Max patch · Teensy'de <code>adim5_seri</code> kalır", k],
         ['8', '2 · 11:48–19:25', 'Analog değer (A2), üç sayı, <code>unpack</code>', '<code>adim8_uc_deger</code>', k],
-        ['9', '2 · 19:25–son', 'Bizim projede: buton → demo patch\'in modu', 'Max patch', k],
+        ['9', '2 · 19:25–son', 'Bizim projede: buton → demo patch\'in modu', "Max patch · Teensy'de <code>adim8_uc_deger</code> kalır", k],
     ], genislik=['7%', '17%', '47%', '23%', '6%']))
     p.append(kutu('neden', "Video 1'in ilk dakikası tezin çıkış noktasıyla aynı: klavye “12 ton eşit tampere bir dizi çalmak için iyi” "
                   "ama “bizi sınırlıyor”; çözüm “kendi kontrolcümüzü yapmak” (V1 00:00–00:58). Bizim projede kontrolcü "
@@ -330,7 +330,8 @@ def uret():
     p.append(video("Max'te <code>serial</code> nesnesi. <code>print</code> ile port listesi; Arduino'nun portu ve 9600 yazılır. Toggle → "
                    "<code>qmetro</code> → serial. Önce anlamsız sayılar gelir (ASCII). <code>sel 10 13</code>, <code>zl group</code>, "
                    "<code>itoa</code> ve <code>fromsymbol</code> ile sayıya çevrilir."))
-    p.append(fark("Aynısı. Teensy, Max'in port listesinde <b>usbmodem…</b> adıyla görünür. Videoda Arduino 'b' portu; seninki başka harf olabilir."))
+    p.append(fark("Teensy'deki kod değişmiyor: Adım 5'teki <code>adim5_seri</code> yüklü kalır, bu adımda sadece Max'te çalışıyoruz. "
+                  "Teensy, Max'in port listesinde <b>usbmodem…</b> adıyla görünür. Videoda Arduino 'b' portu; seninki başka harf olabilir."))
     p.append(sekil(sekil_okuma(), 'Adım 6 sonunda patch. Sağdaki <code>48</code> kutusu 6a içindir (ham baytlar).'))
     p.append('<h4>6a – Bağlan ve ham sayıları gör</h4>')
     p.append(adimlar([
@@ -360,6 +361,7 @@ def uret():
     p.append(baslik(7, 'Butonla ses', 'Video 2 · 09:46–11:48'))
     p.append(video("Buton değeri (0/1) bir <code>*~</code> nesnesine, yani amfiye gider: <code>cycle~</code> sinüsü basınca duyulur, "
                    "bırakınca kesilir. “Bunu perdeye, notalara, preset'lere de bağlayabilirsin.”"))
+    p.append(fark("Teensy'deki kod yine <code>adim5_seri</code>. Bu adım da sadece Max'te."))
     p.append('<h4>7a – Videodaki gibi</h4>')
     p.append('<div class="yan"><div>' + adimlar([
         "<b>N</b> → <code>cycle~ 220</code> → <b>N</b> <code>*~ 0.</code> (sol giriş).",
@@ -406,7 +408,7 @@ def uret():
     p.append(baslik(9, 'Bizim projeye bağlamak', 'Video 2 · 19:25–son'))
     p.append(video("Değerleri ses seviyesi, perde gibi “mantıklı” yerlere bağlamakla yetinme: buton rastgele oktav değiştirsin, pot "
                    "döngülerin hızını değiştirsin. LDR, esneme ve bükülme sensörlerini dene."))
-    p.append(fark("İlk iş olarak butonla demo patch'in modunu değiştiriyoruz (çalgı ↔ klavye). Bu, Aşama 7'deki mod butonunun provası."))
+    p.append(fark("Teensy'de <code>adim8_uc_deger</code> yüklü kalır. İlk iş olarak butonla demo patch'in modunu değiştiriyoruz (çalgı ↔ klavye). Bu, Aşama 7'deki mod butonunun provası."))
     p.append('<div class="yan"><div>' + adimlar([
         "unpack'in ilk çıkışı → <b>N</b> <code>change</code> → <b>N</b> <code>sel 1</code> → <b>T</b> toggle → <b>N</b> "
         "<code>+ 1</code> → <b>I</b> sayı kutusu → <b>N</b> <code>s mod</code>.",
