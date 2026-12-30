@@ -150,44 +150,9 @@ def kontrol(metin):
     return kutu('beklenen', metin, 'Kontrol:')
 
 
-def uret():
+def tema0_3():
+    """Tema 0–3 bölümleri (tek kaynaklı patch rehberi de kullanır)."""
     p = []
-    p.append("""
-<div class="kapak">
-<h1>Max gen~ Başlangıç</h1>
-<div style="font-size:13.5pt">Tema 0–3 baştan: hazırlık, dalgalar, filtre, zarf</div>
-<p class="kucuk" style="margin-top:8px">Kaybolan patch'i yeniden kurmak için · her aşamanın kendi çizimi var · Aralık 2026</p>
-</div>""")
-    p.append(kutu('not', "Sırayla git. Her aşamada önce objeleri aç, sonra kabloları bağla. Çizimdeki <b>yeşil</b> kutular ve kablolar "
-                  "o aşamada ekleyeceğin şeylerdir; <b>soluk</b> olanlar önceden kurduğun şeylerdir. Max'te kablolar gri olur, yeşil sadece bu "
-                  "PDF'te. Takılırsan bana yeri yaz, örneğin <b>“Aşama 2.3, adım 3”</b>, bir de ekran görüntüsü at.", 'Nasıl kullanılır:'))
-
-    p.append('<h2>Önce: kaybolan patch\'i ara</h2>')
-    p.append(asama('İki dakikalık arama', [
-        "Max'te <b>File &gt; Open Recent</b> menüsüne bak. Listede <b>baglama_synth_test</b> ya da kaydettiğin başka bir patch var mı? Varsa tıkla.",
-        "Bilgisayarda ara. Windows: Dosya Gezgini'nin arama kutusuna <code>.maxpat</code> yaz. Mac: Finder'da Cmd+F, sonra <code>maxpat</code> yaz.",
-        "Bulursan aç ve gen~'in içine bak. Bu PDF'teki çizimlerle karşılaştır, hangi aşamadaysan oradan devam et.",
-        "Bulamazsan sorun değil: Tema 0'dan başla.",
-    ]))
-    p.append(kutu('uyari', """<ul>
-<li>Patch hiç kaydedilmediyse (adı <b>Untitled</b> idi) Max kapanınca kaybolur. Bu sefer <b>en başta</b> kaydedeceğiz.</li>
-<li>Okul bilgisayarlarının bazıları yeniden başlayınca kaydedilen dosyaları siler. Patch'i <b>USB belleğe</b> kaydet ya da her gün sonunda kendine <b>e-postayla</b> gönder.</li>
-<li>Her temanın sonunda <b>Ctrl/Cmd+S</b> ve gen~ penceresinin <b>ekran görüntüsü</b>: hem yedek olur hem tezde kullanırsın.</li>
-</ul>""", 'Bu sefer kaybolmasın:'))
-    p.append('<h3>Kısayollar ve kurallar</h3>')
-    p.append('<div class="yan"><div>' + tablo(['Tuş', 'Ne yapar'], [
-        ['<b>N</b>', 'obje kutusu'], ['<b>M</b>', 'mesaj kutusu'], ['<b>I</b>', 'tam sayı kutusu'],
-        ['<b>Ctrl/Cmd + E</b>', 'kilit aç / kapa'], ['<b>Delete</b>', 'seçili kutuyu ya da kabloyu sil'],
-        ['<b>Ctrl/Cmd + S</b>', 'kaydet'],
-    ], genislik=['45%', '55%']) + '</div><div>' + kutu('uyari', """<ul>
-<li>Kutuları açmak, taşımak ve bağlamak için kilit <b>açık</b> olmalı. Ses denemek ve mesaja tıklamak için <b>kilitli</b>.</li>
-<li>gen~ içinde mesaj kutusu yok: her şey <b>N</b> ile obje kutusu.</li>
-<li>İşaret ile sayı arasında <b>boşluk</b>: <code>* 2</code> doğru, <code>*2</code> yanlış.</li>
-<li>Adlarda Türkçe harf yok: <code>bitis</code> doğru, <code>bitiş</code> yanlış.</li>
-<li>Kablo çekmek: bir kutunun <b>altındaki</b> çıkıştan başla, öbür kutunun <b>üstündeki</b> girişe bırak.</li>
-<li>Fareyi bir girişin üstünde beklet: Max o girişin ne olduğunu yazar.</li>
-</ul>""", 'Kurallar') + '</div></div>')
-
     # ---------------- Tema 0
     p.append('<h2 style="margin-top:20px">Tema 0 – Hazırlık</h2>')
     p.append(asama('Aşama 0.1 – Klasör', [
@@ -353,6 +318,49 @@ def uret():
         "<code>atak 2000</code> ve <code>bitis 2000</code>'e tıkla, sonra yine <code>1</code> ve <code>0</code>.",
     ], sonra=kutu('beklenen', "Son denemede ses 2 saniyede yavaşça açılır, 2 saniyede yavaşça kapanır.", 'Beklenen:')
         + kutu('foto', "Ctrl/Cmd+S. gen~ penceresinin ekran görüntüsü (tema3_zarf.png). <b>Bana da at</b>, birlikte kontrol edelim.", 'Kaydet:')))
+
+    return p
+
+
+def uret():
+    p = []
+    p.append("""
+<div class="kapak">
+<h1>Max gen~ Başlangıç</h1>
+<div style="font-size:13.5pt">Tema 0–3 baştan: hazırlık, dalgalar, filtre, zarf</div>
+<p class="kucuk" style="margin-top:8px">Kaybolan patch'i yeniden kurmak için · her aşamanın kendi çizimi var · Aralık 2026</p>
+</div>""")
+    p.append(kutu('not', "Sırayla git. Her aşamada önce objeleri aç, sonra kabloları bağla. Çizimdeki <b>yeşil</b> kutular ve kablolar "
+                  "o aşamada ekleyeceğin şeylerdir; <b>soluk</b> olanlar önceden kurduğun şeylerdir. Max'te kablolar gri olur, yeşil sadece bu "
+                  "PDF'te. Takılırsan bana yeri yaz, örneğin <b>“Aşama 2.3, adım 3”</b>, bir de ekran görüntüsü at.", 'Nasıl kullanılır:'))
+
+    p.append('<h2>Önce: kaybolan patch\'i ara</h2>')
+    p.append(asama('İki dakikalık arama', [
+        "Max'te <b>File &gt; Open Recent</b> menüsüne bak. Listede <b>baglama_synth_test</b> ya da kaydettiğin başka bir patch var mı? Varsa tıkla.",
+        "Bilgisayarda ara. Windows: Dosya Gezgini'nin arama kutusuna <code>.maxpat</code> yaz. Mac: Finder'da Cmd+F, sonra <code>maxpat</code> yaz.",
+        "Bulursan aç ve gen~'in içine bak. Bu PDF'teki çizimlerle karşılaştır, hangi aşamadaysan oradan devam et.",
+        "Bulamazsan sorun değil: Tema 0'dan başla.",
+    ]))
+    p.append(kutu('uyari', """<ul>
+<li>Patch hiç kaydedilmediyse (adı <b>Untitled</b> idi) Max kapanınca kaybolur. Bu sefer <b>en başta</b> kaydedeceğiz.</li>
+<li>Okul bilgisayarlarının bazıları yeniden başlayınca kaydedilen dosyaları siler. Patch'i <b>USB belleğe</b> kaydet ya da her gün sonunda kendine <b>e-postayla</b> gönder.</li>
+<li>Her temanın sonunda <b>Ctrl/Cmd+S</b> ve gen~ penceresinin <b>ekran görüntüsü</b>: hem yedek olur hem tezde kullanırsın.</li>
+</ul>""", 'Bu sefer kaybolmasın:'))
+    p.append('<h3>Kısayollar ve kurallar</h3>')
+    p.append('<div class="yan"><div>' + tablo(['Tuş', 'Ne yapar'], [
+        ['<b>N</b>', 'obje kutusu'], ['<b>M</b>', 'mesaj kutusu'], ['<b>I</b>', 'tam sayı kutusu'],
+        ['<b>Ctrl/Cmd + E</b>', 'kilit aç / kapa'], ['<b>Delete</b>', 'seçili kutuyu ya da kabloyu sil'],
+        ['<b>Ctrl/Cmd + S</b>', 'kaydet'],
+    ], genislik=['45%', '55%']) + '</div><div>' + kutu('uyari', """<ul>
+<li>Kutuları açmak, taşımak ve bağlamak için kilit <b>açık</b> olmalı. Ses denemek ve mesaja tıklamak için <b>kilitli</b>.</li>
+<li>gen~ içinde mesaj kutusu yok: her şey <b>N</b> ile obje kutusu.</li>
+<li>İşaret ile sayı arasında <b>boşluk</b>: <code>* 2</code> doğru, <code>*2</code> yanlış.</li>
+<li>Adlarda Türkçe harf yok: <code>bitis</code> doğru, <code>bitiş</code> yanlış.</li>
+<li>Kablo çekmek: bir kutunun <b>altındaki</b> çıkıştan başla, öbür kutunun <b>üstündeki</b> girişe bırak.</li>
+<li>Fareyi bir girişin üstünde beklet: Max o girişin ne olduğunu yazar.</li>
+</ul>""", 'Kurallar') + '</div></div>')
+
+    p += tema0_3()
 
     # ---------------- Son
     p.append('<div class="sayfa"></div><h2>Karşılaştırma: Tema 3 sonunda gen~</h2>')

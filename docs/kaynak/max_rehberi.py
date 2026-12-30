@@ -313,6 +313,125 @@ def asama(baslik, adimlar, ek_once='', ek_sonra=''):
     return f'<div class="asama"><h3>{baslik}</h3>{ek_once}{govde}{ek_sonra}</div>'
 
 
+def tema4_6():
+    """Tema 4–6 bölümleri (tek kaynaklı patch rehberi de kullanır)."""
+    p = []
+    # ---------------- Tema 4
+    p.append('<div class="sayfa"></div><h2>Tema 4 – Çıkış <span class="etiket">PDF Adım 4</span></h2>')
+    p.append("<p><b>Amaç:</b> Ana ses seviyesi ve taşma koruması. Bu temadan sonra gen~ yaması <b>tamam</b>.</p>")
+    p.append(sekil(gen_sekli(4), 'Tema 4 sonunda gen~ penceresi: yamanın son hâli.'))
+    p.append(asama('Aşama 4.1 – Objeleri aç', [
+        "<code>param seviye 0.8 @min 0 @max 1</code>.",
+        "İkinci bir <code>*</code>.",
+        "<code>clip -1 1</code>.",
+    ]))
+    p.append(asama('Aşama 4.2 – Kablolar', [
+        "Tema 3'teki <code>*</code> → <code>out 1</code> kablosunu sil.",
+        "Tema 3'teki <code>*</code> → yeni <code>*</code> <b>sol</b> giriş.",
+        "<code>param seviye</code> → yeni <code>*</code> <b>sağ</b> giriş.",
+        "Yeni <code>*</code> → <code>clip -1 1</code> (sol giriş).",
+        "<code>clip -1 1</code> → <code>out 1</code>.",
+    ], ek_sonra=kutu('neden', "<code>clip -1 1</code> sesin −1 ile +1 dışına taşmasını engeller. Teensy'de taşan ses "
+                               "cızırtılı bir bozulmaya (dijital distorsiyon) yol açar.", 'Neden:')))
+    p.append(asama('Aşama 4.3 – Deneme', [
+        "Ana patch'e 3 mesaj kutusu: <code>seviye 0.2</code>, <code>seviye 1</code>, <code>seviye 0</code> → gen~ <b>sol</b> giriş.",
+        "<code>1</code>'e tıkla (ses açılsın), sonra seviye mesajlarına sırayla tıkla.",
+    ], ek_sonra=kutu('beklenen', "0.2: kısık · 1: yüksek · 0: ses yok.", 'Beklenen:')
+        + kutu('foto', "gen~ yaması bitti. gen~ penceresinin <b>tam ekran görüntüsünü</b> al: tezin ana şekli bu olacak.", 'Tez için:')))
+
+    # ---------------- Tema 5
+    p.append('<div class="sayfa"></div><h2>Tema 5 – Max\'te Nektar ile çalma <span class="etiket">PDF Adım 5</span></h2>')
+    p.append("<p><b>Amaç:</b> Klavyeyle çalmak ve ayarları canlı değiştirmek. Bu tema ana patch'te yapılır, gen~ içine dokunmuyoruz.</p>")
+    p.append(asama('Aşama 5.1 – Nektar\'ı Max\'e tanıt', [
+        "Nektar'ı USB ile bilgisayara tak.",
+        "Max'te <b>Options &gt; MIDI Setup…</b> aç. Listede <b>Impact LX88+</b> satırları <b>On</b> (açık) olsun. Pencereyi kapat.",
+    ]))
+    p.append(asama('Aşama 5.2 – Nota → frekans', [
+        "<b>N</b> → <code>notein</code>. Altına <code>mtof</code>.",
+        "<code>notein</code> <b>sol</b> çıkış → <code>mtof</code>.",
+        "<code>mtof</code> → frekans <code>sig~</code>'i (Tema 1'deki; yeni <code>sig~</code> açma).",
+    ], ek_once=sekil(ana_tema5a(), 'Nektar bağlantısı. Eski test kutuları kalabilir.')))
+    p.append(asama('Aşama 5.3 – Hız → gürlük', [
+        "<b>N</b> → <code>/ 127.</code> (127'den sonra nokta koy: ondalıklı bölme).",
+        "<code>notein</code> <b>orta</b> çıkış → <code>/ 127.</code>.",
+        "<code>/ 127.</code> → gürlük <code>sig~</code>'i (Tema 3'teki).",
+    ], ek_sonra=kutu('neden', "Tuşa basınca hız 1–127 gelir; 127'ye bölünce 0–1 olur. Tuşu bırakınca hız 0 gelir, ses <code>bitis</code> süresinde kapanır.", 'Neden:')))
+    p.append(asama('Aşama 5.4 – Ayar kutuları', [
+        "Bir tam sayı kutusu (<b>I</b>): dalga. Dört ondalıklı kutu (<b>F</b>): kesim, atak, bitis, seviye. Üstlerine <b>C</b> ile adlarını yaz.",
+        "Her kutunun altına: <code>prepend dalga</code>, <code>prepend kesim</code>, <code>prepend atak</code>, <code>prepend bitis</code>, <code>prepend seviye</code>.",
+        "Her <code>prepend</code>'in altına bir <code>s ayar</code>.",
+        "gen~'in yanına <code>r ayar</code> → gen~ <b>sol</b> giriş.",
+        "İstersen eski <code>dalga 1</code>, <code>kesim 200</code> gibi mesaj kutularını sil.",
+    ], ek_once=sekil(ana_tema5b(), 'Ayar kutuları.'),
+        ek_sonra=kutu('neden', "<code>prepend</code> sayının önüne adı ekler: 3000 → <code>kesim 3000</code>. <code>s ayar</code> / <code>r ayar</code> "
+                               "kablosuz bağlantıdır: <code>s</code>'ye giren her şey <code>r</code>'den çıkar.", 'Neden:')))
+    p.append(asama('Aşama 5.5 – Deneme', [
+        "Kilitle, <code>ezdac~</code>'ı aç. Nektar'da bir tuşa bas ve basılı tut.",
+        "Tuşu bırak.",
+        "Ayar kutularını fareyle sürükle.",
+    ], ek_sonra=kutu('beklenen', "Tuşun perdesinden ses çıkar; bırakınca <code>bitis</code> süresinde kapanır; kutuları sürükleyince ses değişir.", 'Beklenen:')
+        + kutu('not', "<b>Tek tuşla çal.</b> Bu test tek seslidir (monofonik): iki tuşa basıp ilkini bırakırsan ses kesilir. Bu normal; "
+                      "Teensy'de çok sesli yapacağız.<br>Kutular açılışta 0 gösterir. Dokunmazsan gen~ kendi başlangıç değerlerini kullanır. "
+                      "<code>seviye</code> kutusu 0'da kalırsa ses gelmez.", 'Bil:')))
+    p.append(asama('Aşama 5.6 – (İsteğe bağlı) Potlar ve CC numaraları', [
+        "<code>ctlin</code> → iki tam sayı kutusu: sol çıkış = değer, orta çıkış = CC numarası.",
+        "Nektar'daki her potu ve faderi biraz çevir. Görünen CC numarasını aşağıdaki tabloya yaz.",
+        "Padler genelde nota gönderir: <code>notein</code>'in sol çıkışına bir sayı kutusu bağla, pada vur, nota numarasını yaz.",
+        "Bir potu bağla: <code>ctlin 74</code> (74 yerine kendi numaran) → <code>scale 0 127 100 8000</code> → <code>prepend kesim</code> → <code>s ayar</code>.",
+    ], ek_once=sekil(ana_tema5c(), 'Solda numarayı bulmak, sağda bir potu kesime bağlamak.'),
+        ek_sonra=kutu('not', "Pot çevirince sayı değişmiyorsa Nektar'ın <b>Mixer</b>, <b>Inst</b> ya da <b>Preset</b> düğmelerinden birine basıp tekrar dene. "
+                             "Olmazsa bana yaz. Bu numaralar <b>Teensy Aşama 2</b>'de lazım olacak.", 'Not:')
+        + tablo(['Kontrol', 'Numara', 'Kontrol', 'Numara', 'Kontrol', 'Numara'],
+                [[f'Pot {i}', '<span class="bos" style="min-width:40px"></span>',
+                  f'Fader {i}', '<span class="bos" style="min-width:40px"></span>',
+                  (f'Pad {i}' if i <= 4 else ('Fader 9' if i == 5 else '')),
+                  ('<span class="bos" style="min-width:40px"></span>' if i <= 5 else '')] for i in range(1, 9)])))
+    p.append(kutu('foto', "Ana patch'in ekran görüntüsünü al. Nektar'la çalarken telefonla 20–30 saniyelik bir video çek.", 'Tez için:'))
+
+    # ---------------- Tema 6
+    p.append('<div class="sayfa"></div><h2>Tema 6 – Dışa aktarma (C++) <span class="etiket">PDF Adım 6</span></h2>')
+    p.append("<p><b>Amaç:</b> gen~ yamasını Teensy'nin anlayacağı C++ koduna çevirmek.</p>")
+    p.append(kutu('neden', "Teensy Max'i çalıştıramaz, ama gen~'in ürettiği C++ kodunu çalıştırabilir. Aşama 2b'de bu kodu "
+                  "<code>AudioGenSynth</code> adlı bir Teensy ses nesnesinin içine yerleştireceğim. Tezdeki akış: "
+                  "<b>Max gen~'de tasarım → C++ → Teensy'de bilgisayarsız çalışma</b>.", 'Neden:'))
+    p.append(asama('Aşama 6.1 – Klasör hazır mı?', [
+        "baglama_synth klasörünün içinde boş bir <b>gen_export</b> klasörü olsun (Tema 0). Yoksa şimdi aç.",
+        "gen~ kutusunun yazısı tam olarak şu olmalı: <code>gen~ @exportname baglama_synth</code>.",
+    ]))
+    p.append(asama('Aşama 6.2 – Export Folder\'ı seç', [
+        "Kilidi aç (Ctrl/Cmd+E). gen~ kutusuna <b>bir kez</b> tıkla (seç).",
+        "Inspector'ı aç (Ctrl/Cmd+I). Arama kutusuna <b>export</b> yaz.",
+        "<b>Export Folder</b> satırında <b>Choose</b>'a tıkla ve <b>gen_export</b> klasörünü seç.",
+        "<b>Export Name</b> satırında <b>baglama_synth</b> yazdığını gör.",
+    ], ek_sonra='<div class="inspector"><b>Inspector – gen~</b> (örnek görünüm)<table>'
+        '<tr><td style="width:32%">Export Folder</td><td><span class="btn">Choose…</span> …/baglama_synth/gen_export</td></tr>'
+        '<tr><td>Export Name</td><td>baglama_synth</td></tr></table></div>'
+        '<p class="kucuk">Satır adları Max sürümüne göre biraz farklı olabilir.</p>'))
+    p.append(asama('Aşama 6.3 – exportcode', [
+        "Ana patch'e bir mesaj kutusu: <code>exportcode</code> → gen~ <b>sol</b> giriş.",
+        "Kilitle ve <code>exportcode</code>'a tıkla.",
+        "Max Console'u aç (Ctrl/Cmd+Shift+M). Kırmızı hata olmamalı.",
+    ], ek_once=sekil(ana_tema6(), 'exportcode mesajı.')))
+    p.append(asama('Aşama 6.4 – Klasörü kontrol et', [
+        "gen_export klasörünü aç. İçinde şunlar olmalı:",
+    ], ek_sonra="""<pre>gen_export/
+├── baglama_synth.cpp
+├── baglama_synth.h
+└── gen_dsp/
+    ├── genlib.cpp, genlib.h
+    ├── genlib_common.h, genlib_exportfunctions.h, genlib_ops.h
+    └── json.c, json.h, json_builder.c, json_builder.h …</pre>
+<p class="kucuk">Adlar Max sürümüne göre biraz farklı olabilir. Önemli olan <code>baglama_synth.cpp</code>, <code>baglama_synth.h</code> ve <code>gen_dsp</code> klasörü.</p>"""))
+    p.append(asama('Aşama 6.5 – Bana gönder', [
+        "gen_export klasörünü sıkıştır. Windows: sağ tık &gt; Gönder &gt; Sıkıştırılmış klasör. Mac: sağ tık &gt; Sıkıştır.",
+        "Zip dosyasını bu sohbete ekle. Olmazsa GitHub'daki <b>Patch</b> deposuna <b>Add file &gt; Upload files</b> ile yükle.",
+        "Patch'i kaydet (Ctrl/Cmd+S).",
+    ], ek_sonra=kutu('not', "gen~'de sonradan bir şey değiştirirsen <code>exportcode</code>'a tekrar tıkla ve klasörü yeniden gönder.", 'Not:')
+        + kutu('foto', "Inspector'daki Export ayarının ve gen_export klasörünün ekran görüntüsünü al.", 'Tez için:')))
+
+    return p
+
+
 def uret():
     p = []
     p.append("""
@@ -475,118 +594,7 @@ def uret():
         "<code>atak 2000</code> ve <code>bitis 2000</code>'e tıkla, sonra yine <code>1</code> ve <code>0</code>.",
     ], ek_sonra=kutu('beklenen', "Son denemede ses 2 saniyede yavaşça açılır, 2 saniyede yavaşça kapanır.", 'Beklenen:')))
 
-    # ---------------- Tema 4
-    p.append('<div class="sayfa"></div><h2>Tema 4 – Çıkış <span class="etiket">PDF Adım 4</span></h2>')
-    p.append("<p><b>Amaç:</b> Ana ses seviyesi ve taşma koruması. Bu temadan sonra gen~ yaması <b>tamam</b>.</p>")
-    p.append(sekil(gen_sekli(4), 'Tema 4 sonunda gen~ penceresi: yamanın son hâli.'))
-    p.append(asama('Aşama 4.1 – Objeleri aç', [
-        "<code>param seviye 0.8 @min 0 @max 1</code>.",
-        "İkinci bir <code>*</code>.",
-        "<code>clip -1 1</code>.",
-    ]))
-    p.append(asama('Aşama 4.2 – Kablolar', [
-        "Tema 3'teki <code>*</code> → <code>out 1</code> kablosunu sil.",
-        "Tema 3'teki <code>*</code> → yeni <code>*</code> <b>sol</b> giriş.",
-        "<code>param seviye</code> → yeni <code>*</code> <b>sağ</b> giriş.",
-        "Yeni <code>*</code> → <code>clip -1 1</code> (sol giriş).",
-        "<code>clip -1 1</code> → <code>out 1</code>.",
-    ], ek_sonra=kutu('neden', "<code>clip -1 1</code> sesin −1 ile +1 dışına taşmasını engeller. Teensy'de taşan ses "
-                               "cızırtılı bir bozulmaya (dijital distorsiyon) yol açar.", 'Neden:')))
-    p.append(asama('Aşama 4.3 – Deneme', [
-        "Ana patch'e 3 mesaj kutusu: <code>seviye 0.2</code>, <code>seviye 1</code>, <code>seviye 0</code> → gen~ <b>sol</b> giriş.",
-        "<code>1</code>'e tıkla (ses açılsın), sonra seviye mesajlarına sırayla tıkla.",
-    ], ek_sonra=kutu('beklenen', "0.2: kısık · 1: yüksek · 0: ses yok.", 'Beklenen:')
-        + kutu('foto', "gen~ yaması bitti. gen~ penceresinin <b>tam ekran görüntüsünü</b> al: tezin ana şekli bu olacak.", 'Tez için:')))
-
-    # ---------------- Tema 5
-    p.append('<div class="sayfa"></div><h2>Tema 5 – Max\'te Nektar ile çalma <span class="etiket">PDF Adım 5</span></h2>')
-    p.append("<p><b>Amaç:</b> Klavyeyle çalmak ve ayarları canlı değiştirmek. Bu tema ana patch'te yapılır, gen~ içine dokunmuyoruz.</p>")
-    p.append(asama('Aşama 5.1 – Nektar\'ı Max\'e tanıt', [
-        "Nektar'ı USB ile bilgisayara tak.",
-        "Max'te <b>Options &gt; MIDI Setup…</b> aç. Listede <b>Impact LX88+</b> satırları <b>On</b> (açık) olsun. Pencereyi kapat.",
-    ]))
-    p.append(asama('Aşama 5.2 – Nota → frekans', [
-        "<b>N</b> → <code>notein</code>. Altına <code>mtof</code>.",
-        "<code>notein</code> <b>sol</b> çıkış → <code>mtof</code>.",
-        "<code>mtof</code> → frekans <code>sig~</code>'i (Tema 1'deki; yeni <code>sig~</code> açma).",
-    ], ek_once=sekil(ana_tema5a(), 'Nektar bağlantısı. Eski test kutuları kalabilir.')))
-    p.append(asama('Aşama 5.3 – Hız → gürlük', [
-        "<b>N</b> → <code>/ 127.</code> (127'den sonra nokta koy: ondalıklı bölme).",
-        "<code>notein</code> <b>orta</b> çıkış → <code>/ 127.</code>.",
-        "<code>/ 127.</code> → gürlük <code>sig~</code>'i (Tema 3'teki).",
-    ], ek_sonra=kutu('neden', "Tuşa basınca hız 1–127 gelir; 127'ye bölünce 0–1 olur. Tuşu bırakınca hız 0 gelir, ses <code>bitis</code> süresinde kapanır.", 'Neden:')))
-    p.append(asama('Aşama 5.4 – Ayar kutuları', [
-        "Bir tam sayı kutusu (<b>I</b>): dalga. Dört ondalıklı kutu (<b>F</b>): kesim, atak, bitis, seviye. Üstlerine <b>C</b> ile adlarını yaz.",
-        "Her kutunun altına: <code>prepend dalga</code>, <code>prepend kesim</code>, <code>prepend atak</code>, <code>prepend bitis</code>, <code>prepend seviye</code>.",
-        "Her <code>prepend</code>'in altına bir <code>s ayar</code>.",
-        "gen~'in yanına <code>r ayar</code> → gen~ <b>sol</b> giriş.",
-        "İstersen eski <code>dalga 1</code>, <code>kesim 200</code> gibi mesaj kutularını sil.",
-    ], ek_once=sekil(ana_tema5b(), 'Ayar kutuları.'),
-        ek_sonra=kutu('neden', "<code>prepend</code> sayının önüne adı ekler: 3000 → <code>kesim 3000</code>. <code>s ayar</code> / <code>r ayar</code> "
-                               "kablosuz bağlantıdır: <code>s</code>'ye giren her şey <code>r</code>'den çıkar.", 'Neden:')))
-    p.append(asama('Aşama 5.5 – Deneme', [
-        "Kilitle, <code>ezdac~</code>'ı aç. Nektar'da bir tuşa bas ve basılı tut.",
-        "Tuşu bırak.",
-        "Ayar kutularını fareyle sürükle.",
-    ], ek_sonra=kutu('beklenen', "Tuşun perdesinden ses çıkar; bırakınca <code>bitis</code> süresinde kapanır; kutuları sürükleyince ses değişir.", 'Beklenen:')
-        + kutu('not', "<b>Tek tuşla çal.</b> Bu test tek seslidir (monofonik): iki tuşa basıp ilkini bırakırsan ses kesilir. Bu normal; "
-                      "Teensy'de çok sesli yapacağız.<br>Kutular açılışta 0 gösterir. Dokunmazsan gen~ kendi başlangıç değerlerini kullanır. "
-                      "<code>seviye</code> kutusu 0'da kalırsa ses gelmez.", 'Bil:')))
-    p.append(asama('Aşama 5.6 – (İsteğe bağlı) Potlar ve CC numaraları', [
-        "<code>ctlin</code> → iki tam sayı kutusu: sol çıkış = değer, orta çıkış = CC numarası.",
-        "Nektar'daki her potu ve faderi biraz çevir. Görünen CC numarasını aşağıdaki tabloya yaz.",
-        "Padler genelde nota gönderir: <code>notein</code>'in sol çıkışına bir sayı kutusu bağla, pada vur, nota numarasını yaz.",
-        "Bir potu bağla: <code>ctlin 74</code> (74 yerine kendi numaran) → <code>scale 0 127 100 8000</code> → <code>prepend kesim</code> → <code>s ayar</code>.",
-    ], ek_once=sekil(ana_tema5c(), 'Solda numarayı bulmak, sağda bir potu kesime bağlamak.'),
-        ek_sonra=kutu('not', "Pot çevirince sayı değişmiyorsa Nektar'ın <b>Mixer</b>, <b>Inst</b> ya da <b>Preset</b> düğmelerinden birine basıp tekrar dene. "
-                             "Olmazsa bana yaz. Bu numaralar <b>Teensy Aşama 2</b>'de lazım olacak.", 'Not:')
-        + tablo(['Kontrol', 'Numara', 'Kontrol', 'Numara', 'Kontrol', 'Numara'],
-                [[f'Pot {i}', '<span class="bos" style="min-width:40px"></span>',
-                  f'Fader {i}', '<span class="bos" style="min-width:40px"></span>',
-                  (f'Pad {i}' if i <= 4 else ('Fader 9' if i == 5 else '')),
-                  ('<span class="bos" style="min-width:40px"></span>' if i <= 5 else '')] for i in range(1, 9)])))
-    p.append(kutu('foto', "Ana patch'in ekran görüntüsünü al. Nektar'la çalarken telefonla 20–30 saniyelik bir video çek.", 'Tez için:'))
-
-    # ---------------- Tema 6
-    p.append('<div class="sayfa"></div><h2>Tema 6 – Dışa aktarma (C++) <span class="etiket">PDF Adım 6</span></h2>')
-    p.append("<p><b>Amaç:</b> gen~ yamasını Teensy'nin anlayacağı C++ koduna çevirmek.</p>")
-    p.append(kutu('neden', "Teensy Max'i çalıştıramaz, ama gen~'in ürettiği C++ kodunu çalıştırabilir. Aşama 2b'de bu kodu "
-                  "<code>AudioGenSynth</code> adlı bir Teensy ses nesnesinin içine yerleştireceğim. Tezdeki akış: "
-                  "<b>Max gen~'de tasarım → C++ → Teensy'de bilgisayarsız çalışma</b>.", 'Neden:'))
-    p.append(asama('Aşama 6.1 – Klasör hazır mı?', [
-        "baglama_synth klasörünün içinde boş bir <b>gen_export</b> klasörü olsun (Tema 0). Yoksa şimdi aç.",
-        "gen~ kutusunun yazısı tam olarak şu olmalı: <code>gen~ @exportname baglama_synth</code>.",
-    ]))
-    p.append(asama('Aşama 6.2 – Export Folder\'ı seç', [
-        "Kilidi aç (Ctrl/Cmd+E). gen~ kutusuna <b>bir kez</b> tıkla (seç).",
-        "Inspector'ı aç (Ctrl/Cmd+I). Arama kutusuna <b>export</b> yaz.",
-        "<b>Export Folder</b> satırında <b>Choose</b>'a tıkla ve <b>gen_export</b> klasörünü seç.",
-        "<b>Export Name</b> satırında <b>baglama_synth</b> yazdığını gör.",
-    ], ek_sonra='<div class="inspector"><b>Inspector – gen~</b> (örnek görünüm)<table>'
-        '<tr><td style="width:32%">Export Folder</td><td><span class="btn">Choose…</span> …/baglama_synth/gen_export</td></tr>'
-        '<tr><td>Export Name</td><td>baglama_synth</td></tr></table></div>'
-        '<p class="kucuk">Satır adları Max sürümüne göre biraz farklı olabilir.</p>'))
-    p.append(asama('Aşama 6.3 – exportcode', [
-        "Ana patch'e bir mesaj kutusu: <code>exportcode</code> → gen~ <b>sol</b> giriş.",
-        "Kilitle ve <code>exportcode</code>'a tıkla.",
-        "Max Console'u aç (Ctrl/Cmd+Shift+M). Kırmızı hata olmamalı.",
-    ], ek_once=sekil(ana_tema6(), 'exportcode mesajı.')))
-    p.append(asama('Aşama 6.4 – Klasörü kontrol et', [
-        "gen_export klasörünü aç. İçinde şunlar olmalı:",
-    ], ek_sonra="""<pre>gen_export/
-├── baglama_synth.cpp
-├── baglama_synth.h
-└── gen_dsp/
-    ├── genlib.cpp, genlib.h
-    ├── genlib_common.h, genlib_exportfunctions.h, genlib_ops.h
-    └── json.c, json.h, json_builder.c, json_builder.h …</pre>
-<p class="kucuk">Adlar Max sürümüne göre biraz farklı olabilir. Önemli olan <code>baglama_synth.cpp</code>, <code>baglama_synth.h</code> ve <code>gen_dsp</code> klasörü.</p>"""))
-    p.append(asama('Aşama 6.5 – Bana gönder', [
-        "gen_export klasörünü sıkıştır. Windows: sağ tık &gt; Gönder &gt; Sıkıştırılmış klasör. Mac: sağ tık &gt; Sıkıştır.",
-        "Zip dosyasını bu sohbete ekle. Olmazsa GitHub'daki <b>Patch</b> deposuna <b>Add file &gt; Upload files</b> ile yükle.",
-        "Patch'i kaydet (Ctrl/Cmd+S).",
-    ], ek_sonra=kutu('not', "gen~'de sonradan bir şey değiştirirsen <code>exportcode</code>'a tekrar tıkla ve klasörü yeniden gönder.", 'Not:')
-        + kutu('foto', "Inspector'daki Export ayarının ve gen_export klasörünün ekran görüntüsünü al.", 'Tez için:')))
+    p += tema4_6()
 
     # ---------------- Tema 7
     p.append('<h2 style="margin-top:20px">Tema 7 – Tez için kayıt <span class="etiket">her temada</span></h2>')
